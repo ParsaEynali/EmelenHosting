@@ -234,7 +234,8 @@ adminRouter.patch('/orders/:id/status', async (req, res) => {
       'SELECT id, user_id FROM orders WHERE id = $1 FOR UPDATE',
       [req.params.id],
     );
-    if (!currentResult.rows[0]) {
+    const currentOrder = currentResult.rows[0];
+    if (!currentOrder) {
       throw new HttpError(404, 'سفارش درخواست‌شده پیدا نشد', 'ORDER_NOT_FOUND');
     }
     const result = await client.query(
@@ -265,9 +266,9 @@ adminRouter.patch('/orders/:id/status', async (req, res) => {
     );
     await client.query(
       `INSERT INTO notifications (user_id, title, message, type)
-       SELECT user_id, $2, $3, 'ORDER' FROM orders WHERE id = $1`,
+       VALUES ($1, $2, $3, 'ORDER')`,
       [
-        req.params.id,
+        currentOrder.user_id,
         `وضعیت سفارش به‌روز شد: ${input.status}`,
         'وضعیت جدید سفارش در پنل کاربری شما قابل مشاهده است.',
       ],
