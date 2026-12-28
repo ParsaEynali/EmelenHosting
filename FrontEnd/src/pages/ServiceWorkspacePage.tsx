@@ -47,6 +47,14 @@ function formatBytes(value: unknown) {
   if (size >= 1024) return (size / 1024).toFixed(1) + ' GB';
   return size.toLocaleString('en-US') + ' MB';
 }
+function formatFileSize(value: unknown) {
+  if (typeof value === 'string' && !/^\\d+(\\.\\d+)?$/.test(value)) return value;
+  const size = Number(value);
+  if (!Number.isFinite(size) || size <= 0) return '0 B';
+  if (size < 1024) return size + ' B';
+  if (size < 1024 * 1024) return (size / 1024).toFixed(1) + ' KB';
+  return (size / (1024 * 1024)).toFixed(1) + ' MB';
+}
 
 export default function ServiceWorkspacePage() {
   const { serviceId = '' } = useParams();
@@ -191,7 +199,7 @@ export default function ServiceWorkspacePage() {
         {active === 'files' && <section className="workspace-panel">
           <div className="workspace-panel-heading"><div><h2>مدیریت فایل</h2><p>مسیر اصلی وب‌سایت: <code>/home/elemenhost/public_html</code></p></div><span className="workspace-path">File Manager</span></div>
           <div className="workspace-file-list">
-            {files.map((file, index) => <div key={String(file.name ?? index)}><span>{file.kind === 'directory' ? '📁' : '📄'} {text(file.name)}</span><small>{file.kind === 'directory' ? 'پوشه' : formatBytes(file.size)}</small></div>)}
+            {files.map((file, index) => <div key={String(file.name ?? index)}><span>{file.kind === 'directory' ? '📁' : '📄'} {text(file.name)}</span><small>{file.kind === 'directory' ? 'پوشه' : formatFileSize(file.size)}</small></div>)}
             {!files.length && <div>هنوز فایلی ثبت نشده است.</div>}
           </div>
           <form className="workspace-create-form" onSubmit={(event) => { event.preventDefault(); fileMutation.mutate({ name: fileName, kind: fileKind, content: fileContent }); }}>
