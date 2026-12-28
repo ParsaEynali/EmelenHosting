@@ -113,7 +113,9 @@ serviceControlRouter.post('/:serviceId/terminal', async (req, res) => {
     'ip a': '1: lo: <LOOPBACK,UP> mtu 65536\\n2: eth0: <BROADCAST,MULTICAST,UP> mtu 1500\\n    inet 192.0.2.24/24',
     'php -v': 'PHP 8.3.14 (cli) (built: Nov 21 2026 10:20:00) (NTS)\\nCopyright (c) The PHP Group',
     'node -v': 'v22.12.0',
+    'npm -v': '10.9.0',
     'python --version': 'Python 3.12.8',
+    'pip --version': 'pip 24.3.1 from /usr/local/lib/python3.12/site-packages/pip (python 3.12)',
     clear: '',
   };
 
