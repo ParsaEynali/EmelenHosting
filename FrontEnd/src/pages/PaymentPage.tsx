@@ -61,6 +61,12 @@ export default function PaymentPage() {
       await queryClient.invalidateQueries({ queryKey: ['orders'] });
       await queryClient.invalidateQueries({ queryKey: ['order', orderId] });
       await queryClient.invalidateQueries({ queryKey: ['services'] });
+      if (paymentResult.status === 'SUCCEEDED') {
+        window.opener?.postMessage(
+          { type: 'elemenhost:service-created', serviceId: paymentResult.serviceId },
+          window.location.origin,
+        );
+      }
     },
   });
 
