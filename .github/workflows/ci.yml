@@ -1,0 +1,64 @@
+name: CI
+
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  backend:
+    name: Backend checks
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: Backend/package-lock.json
+      - name: Install dependencies
+        working-directory: Backend
+        run: npm ci
+      - name: Lint
+        working-directory: Backend
+        run: npm run lint
+      - name: TypeScript build
+        working-directory: Backend
+        run: npm run build
+      - name: Tests
+        working-directory: Backend
+        run: npm test
+
+  frontend:
+    name: Frontend checks
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: FrontEnd/package-lock.json
+      - name: Install dependencies
+        working-directory: FrontEnd
+        run: npm ci
+      - name: Lint
+        working-directory: FrontEnd
+        run: npm run lint
+      - name: Production build
+        working-directory: FrontEnd
+        env:
+          VITE_SITE_URL: https://example.invalid
+        run: npm run build
