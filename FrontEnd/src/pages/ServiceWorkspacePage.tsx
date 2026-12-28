@@ -186,7 +186,7 @@ export default function ServiceWorkspacePage() {
             <div className="workspace-host-icon">{isVps ? '⌘' : isWordPress ? 'W' : isNode ? 'JS' : isPython ? 'Py' : 'EH'}</div>
           </div>
           <div className="workspace-stat-grid">
-            <article><small>وضعیت سرویس</small><strong>فعال</strong><span>{service.hostname}</span></article>
+            <article><small>وضعیت سرویس</small><strong>{serviceIsActive ? 'فعال' : service.status}</strong><span>{service.hostname}</span></article>
             <article><small>فضای دیسک</small><strong>{formatBytes(storageMb)}</strong><span>{formatBytes(usedStorageMb)} استفاده‌شده · {diskPercent}%</span></article>
             <article><small>حافظه RAM</small><strong>{formatBytes(memoryMb)}</strong><span>{text(resources.cpuCores, '1')} vCPU</span></article>
             <article><small>پهنای باند</small><strong>{text(resources.bandwidthGb, '100')} GB</strong><span>{text(state.bandwidthUsedGb, '0.4')} GB مصرف‌شده</span></article>
@@ -222,7 +222,6 @@ export default function ServiceWorkspacePage() {
             {!(serviceQuery.data?.terminalHistory ?? []).length && <div className="workspace-empty">هنوز فرمانی در ترمینال ثبت نشده است.</div>}
           </div>
         </section>}
-        </>}
 
         {active === 'files' && <section className="workspace-panel">
           <div className="workspace-panel-heading"><div><h2>مدیریت فایل</h2><p>مسیر اصلی وب‌سایت: <code>/home/elemenhost/public_html</code></p></div><span className="workspace-path">File Manager</span></div>
