@@ -44,9 +44,10 @@ function PlanEditor({ plan }: { plan: Plan }) {
 
   const mutation = useMutation({
     mutationFn: async () => {
+      const { featuresJson, ...fields } = values;
       let features: Record<string, unknown>;
       try {
-        const parsed: unknown = JSON.parse(values.featuresJson || '{}');
+        const parsed: unknown = JSON.parse(featuresJson || '{}');
         if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) {
           throw new Error('ویژگی‌ها باید یک JSON object باشند.');
         }
@@ -56,7 +57,6 @@ function PlanEditor({ plan }: { plan: Plan }) {
         setFeaturesError('JSON ویژگی‌ها معتبر نیست؛ یک شیء JSON وارد کنید.');
         throw new Error('JSON ویژگی‌ها معتبر نیست.');
       }
-      const { featuresJson: _featuresJson, ...fields } = values;
       return api.patch(`/admin/plans/${plan.id}`, { ...fields, features });
     },
     onSuccess: () => {
