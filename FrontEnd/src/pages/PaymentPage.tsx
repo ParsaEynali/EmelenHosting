@@ -114,7 +114,7 @@ export default function PaymentPage() {
       <div className="gateway-container">
         <div className="gateway-page-heading">
           <div><span className="gateway-eyebrow">PAYMENT CENTER / CHECKOUT</span><h1>تکمیل پرداخت سفارش</h1><p>پرداخت در صفحه‌ای مستقل انجام می‌شود و وضعیت سفارش پس از تأیید ثبت خواهد شد.</p></div>
-          <div className="gateway-brand-seal">EH<span>PAY</span></div>
+          <img className="gateway-hero-art" src="/elemenhost-orbit.svg" alt="نشان اختصاصی ElemenHost" />
         </div>
 
         <div className="gateway-steps" aria-label="مراحل پرداخت">
