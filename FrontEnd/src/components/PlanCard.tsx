@@ -55,7 +55,7 @@ export function PlanCard({ plan, product }: PlanCardProps) {
     }
     paymentTab.current = tab;
     tab.document.title = 'ElemenHost | Secure Checkout';
-    tab.document.body.innerHTML = '<main style="font:16px Arial;max-width:520px;margin:15vh auto;padding:24px;color:#172033"><h2>ElemenHost</h2><p>در حال ثبت سفارش و انتقال به درگاه پرداخت...</p></main>';
+    if (tab.document.body) tab.document.body.textContent = 'ElemenHost — در حال ثبت سفارش و انتقال به درگاه پرداخت...';
     order.mutate();
   };
 
