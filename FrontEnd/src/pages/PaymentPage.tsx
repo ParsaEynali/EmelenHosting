@@ -77,13 +77,14 @@ export default function PaymentPage() {
     },
   });
 
+  const expiresAt = start.data?.expiresAt;
   useEffect(() => {
-    if (!start.data?.expiresAt || result) return;
-    const update = () => setRemaining(Math.max(0, Math.floor((new Date(start.data!.expiresAt).getTime() - Date.now()) / 1000)));
+    if (!expiresAt || result) return;
+    const update = () => setRemaining(Math.max(0, Math.floor((new Date(expiresAt).getTime() - Date.now()) / 1000)));
     update();
     const timer = window.setInterval(update, 1000);
     return () => window.clearInterval(timer);
-  }, [start.data?.expiresAt, result]);
+  }, [expiresAt, result]);
 
   const order = orderQuery.data;
   const transaction = start.data;
@@ -155,7 +156,7 @@ export default function PaymentPage() {
                     <div className="gateway-card-preview">
                       <div className="gateway-card-preview-top"><span>DEMO BANK</span><span>•••</span></div>
                       <strong dir="ltr">{DEMO_CARD}</strong>
-                      <div className="gateway-card-preview-bottom"><span>ELEМENHOST TEST CARD</span><b>TEST</b></div>
+                      <div className="gateway-card-preview-bottom"><span>ELEMENHOST TEST CARD</span><b>TEST</b></div>
                     </div>
                     <div className="gateway-form-heading"><div><span className="gateway-step-number">02 / VERIFY</span><h2>تأیید هویت دارنده کارت</h2></div><span className="gateway-otp-icon">⌑</span></div>
                     <label className="gateway-input-label" htmlFor="gateway-otp">رمز یک‌بارمصرف آزمایشی</label>
