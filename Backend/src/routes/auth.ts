@@ -2,6 +2,7 @@ import { randomBytes } from 'node:crypto';
 import { Router } from 'express';
 import { config } from '../config/env.js';
 import { query } from '../database/pool.js';
+import { withTransaction } from '../database/transaction.js';
 import { authenticate } from '../middleware/auth.js';
 import { rateLimit } from '../middleware/rateLimit.js';
 import type { Role } from '../types/auth.js';
@@ -120,28 +121,66 @@ authRouter.post('/login', rateLimit(10), async (req, res) => {
 
 authRouter.post('/refresh', rateLimit(20), async (req, res) => {
   const input = validate(refreshSchema, req.body);
-  const result = await query<UserRow>(
-    `SELECT u.id, u.email, u.full_name, r.name AS role
-     FROM refresh_tokens rt
-     JOIN users u ON u.id = rt.user_id
-     JOIN roles r ON r.id = u.role_id
-     WHERE rt.token_hash = $1 AND rt.revoked_at IS NULL AND rt.expires_at > NOW() AND u.is_active = TRUE`,
-    [hashToken(input.refreshToken)],
-  );
-  const user = result.rows[0];
-  if (!user) {
-    throw new HttpError(
-      401,
-      'نشانه بازیابی معتبر نیست',
-      'INVALID_REFRESH_TOKEN',
+  const rotated = await withTransaction(async (client) => {
+    const result = await client.query<UserRow & { refresh_token_id: string }>(
+      `SELECT rt.id AS refresh_token_id, u.id, u.email, u.full_name, r.name AS role
+       FROM refresh_tokens rt
+       JOIN users u ON u.id = rt.user_id
+       JOIN roles r ON r.id = u.role_id
+       WHERE rt.token_hash = $1
+         AND rt.revoked_at IS NULL
+         AND rt.expires_at > NOW()
+         AND u.is_active = TRUE
+       FOR UPDATE OF rt, u`,
+      [hashToken(input.refreshToken)],
     );
-  }
-  await query(
-    'UPDATE refresh_tokens SET revoked_at = NOW() WHERE token_hash = $1',
-    [hashToken(input.refreshToken)],
-  );
-  const tokens = await issueTokens(user);
-  res.json({ user: publicUser(user), ...tokens });
+    const user = result.rows[0];
+    if (!user) {
+      throw new HttpError(
+        401,
+        'نشانه بازیابی معتبر نیست',
+        'INVALID_REFRESH_TOKEN',
+      );
+    }
+
+    const revoked = await client.query(
+      'UPDATE refresh_tokens SET revoked_at = NOW() WHERE id = $1 AND revoked_at IS NULL',
+      [user.refresh_token_id],
+    );
+    if (revoked.rowCount !== 1) {
+      throw new HttpError(
+        401,
+        'نشانه بازیابی معتبر نیست',
+        'INVALID_REFRESH_TOKEN',
+      );
+    }
+
+    const accessToken = signAccessToken(user);
+    const refreshToken = randomBytes(48).toString('hex');
+    await client.query(
+      `INSERT INTO refresh_tokens (user_id, token_hash, expires_at)
+       VALUES ($1, $2, $3)`,
+      [
+        user.id,
+        hashToken(refreshToken),
+        new Date(Date.now() + config.jwtRefreshExpiresSeconds * 1000),
+      ],
+    );
+
+    return {
+      user,
+      accessToken,
+      refreshToken,
+      expiresIn: config.jwtAccessExpiresSeconds,
+    };
+  });
+
+  res.json({
+    user: publicUser(rotated.user),
+    accessToken: rotated.accessToken,
+    refreshToken: rotated.refreshToken,
+    expiresIn: rotated.expiresIn,
+  });
 });
 
 authRouter.post('/logout', rateLimit(20), async (req, res) => {
@@ -179,32 +218,50 @@ authRouter.post('/forgot-password', rateLimit(5), async (req, res) => {
 
 authRouter.post('/reset-password', rateLimit(5), async (req, res) => {
   const input = validate(resetPasswordSchema, req.body);
-  const result = await query<{ user_id: string }>(
-    `SELECT user_id FROM password_resets
-     WHERE token_hash = $1 AND used_at IS NULL AND expires_at > NOW()`,
-    [hashToken(input.token)],
-  );
-  const reset = result.rows[0];
-  if (!reset) {
-    throw new HttpError(
-      400,
-      'نشانه بازیابی معتبر یا منقضی شده است',
-      'INVALID_RESET_TOKEN',
-    );
-  }
   const passwordHash = await hashPassword(input.password);
-  await query(
-    'UPDATE users SET password_hash = $2, updated_at = NOW() WHERE id = $1',
-    [reset.user_id, passwordHash],
-  );
-  await query(
-    'UPDATE password_resets SET used_at = NOW() WHERE token_hash = $1',
-    [hashToken(input.token)],
-  );
-  await query(
-    'UPDATE refresh_tokens SET revoked_at = NOW() WHERE user_id = $1 AND revoked_at IS NULL',
-    [reset.user_id],
-  );
+
+  await withTransaction(async (client) => {
+    const result = await client.query<{ id: string; user_id: string }>(
+      `SELECT id, user_id FROM password_resets
+       WHERE token_hash = $1 AND used_at IS NULL AND expires_at > NOW()
+       FOR UPDATE`,
+      [hashToken(input.token)],
+    );
+    const reset = result.rows[0];
+    if (!reset) {
+      throw new HttpError(
+        400,
+        'نشانه بازیابی معتبر یا منقضی شده است',
+        'INVALID_RESET_TOKEN',
+      );
+    }
+
+    const consumed = await client.query(
+      'UPDATE password_resets SET used_at = NOW() WHERE id = $1 AND used_at IS NULL',
+      [reset.id],
+    );
+    if (consumed.rowCount !== 1) {
+      throw new HttpError(
+        400,
+        'نشانه بازیابی معتبر یا منقضی شده است',
+        'INVALID_RESET_TOKEN',
+      );
+    }
+
+    const updatedUser = await client.query(
+      'UPDATE users SET password_hash = $2, updated_at = NOW() WHERE id = $1',
+      [reset.user_id, passwordHash],
+    );
+    if (updatedUser.rowCount !== 1) {
+      throw new HttpError(400, 'حساب کاربری پیدا نشد', 'USER_NOT_FOUND');
+    }
+
+    await client.query(
+      'UPDATE refresh_tokens SET revoked_at = NOW() WHERE user_id = $1 AND revoked_at IS NULL',
+      [reset.user_id],
+    );
+  });
+
   res.json({ message: 'رمز عبور به‌روزرسانی شد' });
 });
 
