@@ -1,13 +1,181 @@
 # EmelenHosting
 
-پلتفرم میزبانی وب ElemenHost با معماری PERN و رابط کاربری فارسی RTL.
+پلتفرم میزبانی وب ElemenHost با معماری PERN، رابط کاربری فارسی RTL و API واقعی برای کاربران و مدیران.
+
+## امکانات
+
+- هفت سرویس: Python Host، Node.js Host، Linux Host، WordPress Host، WooCommerce Host، VPS و Special Personal Servers
+- چهار پلن برای هر محصول و صفحه مقایسه منابع
+- ثبت‌نام، ورود، JWT، refresh token با چرخش و بازیابی رمز عبور
+- سفارش، ساخت سرویس، تیکت پشتیبانی، مقالات و اعلان‌ها
+- پنل مدیریت برای کاربران، محصولات، پلن‌ها، سفارش‌ها، سرویس‌ها، مقالات، تیکت‌ها و تنظیمات سایت
+- PostgreSQL با migrationهای SQL و کوئری‌های parameterized
+- طراحی Responsive و RTL، SEO پویا، sitemap و robots.txt
+
+Prisma استفاده نشده است؛ مدیریت دیتابیس با `pg` و فایل‌های SQL انجام می‌شود که با انتخاب اختیاری ORM در نیازمندی‌ها سازگار است.
 
 ## ساختار
 
-- `FrontEnd`: React، TypeScript و Vite
-- `Backend`: Node.js، Express، TypeScript و PostgreSQL
-- `Backend/database`: schema و migrationهای SQL
+```text
+EmelenHosting/
+├── FrontEnd/
+│   ├── public/
+│   ├── scripts/generate-seo.mjs
+│   ├── src/
+│   │   ├── components/
+│   │   ├── contexts/
+│   │   ├── hooks/
+│   │   ├── layouts/
+│   │   ├── pages/
+│   │   ├── services/
+│   │   ├── types/
+│   │   └── utils/
+│   ├── .env.example
+│   ├── package.json
+│   └── vite.config.ts
+├── Backend/
+│   ├── database/migrations/
+│   ├── src/
+│   │   ├── config/
+│   │   ├── database/
+│   │   ├── middleware/
+│   │   ├── routes/
+│   │   ├── types/
+│   │   ├── utils/
+│   │   └── validators/
+│   ├── tests/
+│   ├── .env.example
+│   └── package.json
+├── .gitignore
+└── README.md
+```
 
-## اجرا
+## پیش‌نیازها
 
-دستورهای کامل نصب، تنظیم محیط، دیتابیس و build در نسخه‌های بعدی پروژه مستند می‌شوند.
+- Node.js 22 یا بالاتر
+- npm
+- PostgreSQL 16 یا بالاتر
+
+## اجرای Backend
+
+```bash
+cd Backend
+cp .env.example .env
+npm install
+```
+
+در `.env` مقدار واقعی `DATABASE_URL` و یک `JWT_SECRET` تصادفی با حداقل ۳۲ کاراکتر قرار دهید. سپس:
+
+```bash
+npm run db:migrate
+npm run dev
+```
+
+API به‌صورت پیش‌فرض روی `http://127.0.0.1:5000` گوش می‌دهد. health check:
+
+```bash
+curl http://127.0.0.1:5000/api/health
+```
+
+## اجرای Frontend
+
+```bash
+cd FrontEnd
+cp .env.example .env
+npm install
+```
+
+مقدار `VITE_API_URL` را روی آدرس API و `VITE_SITE_URL` را روی دامنه واقعی سایت تنظیم کنید. سپس:
+
+```bash
+npm run dev
+```
+
+رابط کاربری روی `http://127.0.0.1:5173` اجرا می‌شود. پراکسی Vite مسیر `/api` را به Backend ارسال می‌کند.
+
+## ساخت اولین مدیر
+
+ابتدا با ثبت‌نام عادی یک کاربر بسازید، سپس با SQL زیر نقش او را به مدیر تغییر دهید و دوباره وارد حساب شوید:
+
+```sql
+UPDATE users
+SET role_id = (SELECT id FROM roles WHERE name = 'ADMIN')
+WHERE email = 'you@example.com';
+```
+
+هیچ رمز عبور یا حساب مدیر پیش‌فرض در repository وجود ندارد.
+
+## قیمت و اطلاعات تجاری
+
+محصولات و ۲۸ پلن اولیه با `is_configured = false` و مقادیر صفر seed می‌شوند. تا زمانی که شرکت اطلاعات واقعی را وارد نکند، رابط کاربری عبارت «تعیین می‌شود» یا «قیمت واقعی اعلام می‌شود» را نمایش می‌دهد و ثبت سفارش آن پلن مجاز نیست.
+
+برای انتشار قیمت واقعی:
+
+1. با حساب مدیر وارد `/admin/plans` شوید.
+2. قیمت، منابع و وضعیت تأیید را وارد کنید.
+3. گزینه «قیمت و منابع توسط شرکت تأیید شده‌اند» را فعال کنید.
+4. ایمیل، شماره تماس و نشانی را در `/admin/settings` تنظیم کنید.
+
+متن قوانین و حریم خصوصی عمومی است و پیش از انتشار باید بازبینی حقوقی شود.
+
+## دیتابیس و migration
+
+فایل‌های SQL در `Backend/database/migrations` به‌ترتیب نام اجرا می‌شوند. اجرای هر فایل در تراکنش ثبت می‌شود و نام آن در جدول `schema_migrations` نگهداری می‌گردد. برای تغییر schema، یک فایل SQL جدید با شماره بالاتر اضافه کنید.
+
+## API اصلی
+
+- `POST /api/auth/register`, `POST /api/auth/login`, `POST /api/auth/refresh`
+- `POST /api/auth/forgot-password`, `POST /api/auth/reset-password`
+- `GET /api/products`, `GET /api/products/:slug`
+- `GET /api/articles`, `GET /api/articles/:slug`
+- `POST /api/account/orders`, `GET /api/account/orders/mine`
+- `GET /api/account/services/mine`
+- `POST /api/account/tickets`, `GET /api/account/tickets/mine`
+- `GET /api/account/notifications/mine`
+- `GET /api/admin/stats`, `GET /api/admin/users`, `GET /api/admin/plans`
+- `PATCH /api/admin/plans/:id`, `PATCH /api/admin/orders/:id/status`
+
+همه مسیرهای حساب و مدیریت به توکن معتبر نیاز دارند؛ مسیرهای مدیریت همچنین نقش `ADMIN` را بررسی می‌کنند.
+
+## امنیت
+
+- هش رمز عبور با bcrypt
+- اعتبارسنجی ورودی‌ها با Zod
+- Access token کوتاه‌مدت و refresh token با چرخش و ابطال
+- Helmet، CORS با مبادی مجاز و Rate Limiting
+- کوئری‌های parameterized برای جلوگیری از SQL Injection
+- پاسخ خطای عمومی بدون Stack Trace
+- عدم ذخیره Secret در repository
+
+## تست و بررسی
+
+```bash
+cd Backend
+npm test
+npm run build
+
+cd ../FrontEnd
+npm run lint
+npm run build
+```
+
+BuildFrontend شامل TypeScript، Vite و تولید `robots.txt` و `sitemap.xml` است. صفحات با lazy loading تقسیم می‌شوند.
+
+## نسخه Production
+
+Backend:
+
+```bash
+cd Backend
+npm run build
+npm start
+```
+
+Frontend:
+
+```bash
+cd FrontEnd
+VITE_SITE_URL=https://your-domain.example npm run build
+```
+
+خروجی Frontend در `FrontEnd/dist` قرار می‌گیرد. برای انتشار، آن را روی هاست استاتیک قرار دهید و `VITE_API_URL` و `VITE_SITE_URL` را پیش از build با مقادیر واقعی جایگزین کنید. دامنه `example.invalid` فقط placeholder است.
