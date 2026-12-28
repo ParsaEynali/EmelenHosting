@@ -7,7 +7,7 @@
 - هفت سرویس: Python Host، Node.js Host، Linux Host، WordPress Host، WooCommerce Host، VPS و Special Personal Servers
 - چهار پلن برای هر محصول و صفحه مقایسه منابع
 - ثبت‌نام، ورود، JWT، refresh token با چرخش و بازیابی رمز عبور
-- سفارش، ساخت سرویس، تیکت پشتیبانی، مقالات و اعلان‌ها
+- سفارش، پرداخت آزمایشی، ساخت سرویس، تیکت پشتیبانی، مقالات Markdown و اعلان‌ها
 - پنل مدیریت برای کاربران، محصولات، پلن‌ها، سفارش‌ها، سرویس‌ها، مقالات، تیکت‌ها و تنظیمات سایت
 - PostgreSQL با migrationهای SQL و کوئری‌های parameterized
 - طراحی Responsive و RTL، SEO پویا، sitemap و robots.txt
@@ -134,6 +134,7 @@ PAYMENT_SIMULATION_ENABLED=true
 - `GET /api/products`, `GET /api/products/:slug`
 - `GET /api/articles`, `GET /api/articles/:slug`
 - `POST /api/account/orders`, `GET /api/account/orders/mine`
+- `POST /api/account/payments/orders/:orderId/simulated`, `POST /api/account/payments/:paymentId/complete`
 - `GET /api/account/services/mine`
 - `POST /api/account/tickets`, `GET /api/account/tickets/mine`
 - `GET /api/account/notifications/mine`
