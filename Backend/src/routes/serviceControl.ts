@@ -238,6 +238,8 @@ serviceControlRouter.post('/:serviceId/actions', async (req, res) => {
     action: input.action,
     label: labels[input.action],
     at: new Date().toISOString(),
+    createdAt: new Date().toISOString(),
+    sizeMb: input.action === 'create-backup' ? 128 : undefined,
   };
   const updated = await query(
     `UPDATE hosting_services
