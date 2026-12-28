@@ -9,7 +9,7 @@ export const config = {
     .split(',')
     .map((origin) => origin.trim())
     .filter(Boolean),
-  nodeEnv: process.env.NODE_ENV ?? 'development',
+  nodeEnv: process.env.NODE_ENV ?? 'production',
   paymentSimulationEnabled: process.env.PAYMENT_SIMULATION_ENABLED === 'true',
 };
 
