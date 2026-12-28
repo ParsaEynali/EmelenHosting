@@ -17,105 +17,38 @@ export function PlanCard({ plan, product }: PlanCardProps) {
   const queryClient = useQueryClient();
   const order = useMutation({
     mutationFn: async () =>
-      (await api.post<{ order: Order }>('/account/orders', { planId: plan.id }))
-        .data,
-    onSuccess: () => {
+      (await api.post<{ order: Order }>('/account/orders', { planId: plan.id })).data,
+    onSuccess: ({ order: createdOrder }) => {
       void queryClient.invalidateQueries({ queryKey: ['orders'] });
-      navigate('/account/orders');
+      navigate(`/payment/${createdOrder.id}`);
     },
   });
 
   const specs = [
-    {
-      label: 'فضای ذخیره‌سازی',
-      value: plan.storageMb
-        ? `${resourceValue(plan.storageMb)} مگابایت`
-        : 'تعیین می‌شود',
-    },
-    {
-      label: 'RAM',
-      value: plan.ramMb
-        ? `${resourceValue(plan.ramMb)} مگابایت`
-        : 'تعیین می‌شود',
-    },
-    {
-      label: 'CPU',
-      value: plan.cpuCores
-        ? `${resourceValue(plan.cpuCores)} هسته`
-        : 'تعیین می‌شود',
-    },
-    {
-      label: 'پهنای باند',
-      value: plan.bandwidthGb
-        ? `${resourceValue(plan.bandwidthGb)} گیگابایت`
-        : 'تعیین می‌شود',
-    },
-    {
-      label: 'وب‌سایت یا دامنه',
-      value: plan.websites ? resourceValue(plan.websites) : 'تعیین می‌شود',
-    },
+    { label: 'فضای ذخیره‌سازی', value: `${resourceValue(plan.storageMb)} مگابایت` },
+    { label: 'RAM', value: `${resourceValue(plan.ramMb)} مگابایت` },
+    { label: 'CPU', value: `${resourceValue(plan.cpuCores)} هسته` },
+    { label: 'پهنای باند', value: `${resourceValue(plan.bandwidthGb)} گیگابایت` },
+    { label: 'وب‌سایت یا دامنه', value: resourceValue(plan.websites) },
   ];
 
   return (
     <article className="card plan-card">
-      <div className="plan-heading">
-        <h3>{plan.name}</h3>
-        {!plan.isConfigured && (
-          <span className="status status-pending">در حال تنظیم</span>
-        )}
-      </div>
-      <p className="plan-price">
-        {plan.isConfigured
-          ? formatPrice(plan.price, plan.currency)
-          : 'قیمت واقعی اعلام می‌شود'}
-      </p>
-      <small>
-        {plan.billingPeriod === 'yearly' ? 'پرداخت سالانه' : 'پرداخت ماهانه'}
-      </small>
+      <div className="plan-heading"><h3>{plan.name}</h3></div>
+      <p className="plan-price">{formatPrice(plan.price, plan.currency)}</p>
+      <small>{plan.billingPeriod === 'yearly' ? 'پرداخت سالانه' : 'پرداخت ماهانه'}</small>
       <ul className="spec-list">
-        {specs.map((spec) => (
-          <li key={spec.label}>
-            <span>{spec.label}</span>
-            <strong>{spec.value}</strong>
-          </li>
-        ))}
-        {product.features.map((feature) => (
-          <li key={feature.label}>
-            <span>{feature.label}</span>
-            <strong>{feature.value}</strong>
-          </li>
-        ))}
+        {specs.map((spec) => <li key={spec.label}><span>{spec.label}</span><strong>{spec.value}</strong></li>)}
+        {product.features.map((feature) => <li key={feature.label}><span>{feature.label}</span><strong>{feature.value}</strong></li>)}
       </ul>
       <p className="muted">{plan.supportStatus}</p>
-      {order.isError && (
-        <p className="form-error">{getErrorMessage(order.error)}</p>
-      )}
-      {plan.isConfigured ? (
-        user ? (
-          <button
-            className="button"
-            type="button"
-            disabled={order.isPending}
-            onClick={() => void order.mutate()}
-          >
-            {order.isPending ? 'در حال ثبت...' : 'سفارش این پلن'}
-          </button>
-        ) : (
-          <Link
-            className="button"
-            to="/login"
-            state={{ from: location.pathname }}
-          >
-            ورود و سفارش
-          </Link>
-        )
+      {order.isError && <p className="form-error">{getErrorMessage(order.error)}</p>}
+      {user ? (
+        <button className="button" type="button" disabled={order.isPending} onClick={() => order.mutate()}>
+          {order.isPending ? 'در حال ثبت سفارش...' : 'سفارش و پرداخت'}
+        </button>
       ) : (
-        <Link
-          className="button button-secondary"
-          to={`/contact?product=${product.slug}`}
-        >
-          درخواست مشاوره
-        </Link>
+        <Link className="button" to="/login" state={{ from: location.pathname }}>ورود و سفارش</Link>
       )}
     </article>
   );
