@@ -28,7 +28,7 @@ adminRouter.get('/stats', async (_req, res) => {
     query('SELECT COUNT(*) AS count FROM orders'),
     query("SELECT COUNT(*) AS count FROM tickets WHERE status <> 'CLOSED'"),
     query(
-      "SELECT COALESCE(SUM(total), 0) AS total FROM orders WHERE status IN ('ACTIVE', 'COMPLETED')",
+      "SELECT COALESCE(SUM(total), 0) AS total FROM orders WHERE status IN ('PAID', 'ACTIVE', 'COMPLETED')",
     ),
   ]);
   res.json({
