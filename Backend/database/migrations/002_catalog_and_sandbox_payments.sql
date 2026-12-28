@@ -101,6 +101,52 @@ UPDATE plans pl SET
     'webServer', CASE
       WHEN c.slug IN ('wordpress-host','woocommerce-host') THEN 'LiteSpeed'
       ELSE 'Nginx'
+    END,
+    'productFeatures', CASE c.slug
+      WHEN 'python-host' THEN jsonb_build_object(
+        'frameworks', jsonb_build_array('Django', 'Flask', 'FastAPI'),
+        'environment', 'Virtualenv',
+        'packageManager', 'pip',
+        'workerProcesses', GREATEST(2, c.cpu_cores * 2)
+      )
+      WHEN 'nodejs-host' THEN jsonb_build_object(
+        'frameworks', jsonb_build_array('Express', 'NestJS'),
+        'runtime', 'Node.js LTS',
+        'processManager', 'PM2',
+        'packageManagers', jsonb_build_array('npm', 'pnpm')
+      )
+      WHEN 'linux-host' THEN jsonb_build_object(
+        'distribution', 'Ubuntu / Debian',
+        'shellAccess', 'SSH',
+        'webServer', 'Nginx',
+        'fileTransfer', jsonb_build_array('SFTP', 'SCP')
+      )
+      WHEN 'wordpress-host' THEN jsonb_build_object(
+        'cms', 'WordPress',
+        'phpVersions', jsonb_build_array('8.1', '8.2', '8.3', '8.4'),
+        'database', 'MariaDB',
+        'cache', 'LiteSpeed Cache'
+      )
+      WHEN 'woocommerce-host' THEN jsonb_build_object(
+        'platform', 'WooCommerce',
+        'phpVersions', jsonb_build_array('8.1', '8.2', '8.3', '8.4'),
+        'database', 'MariaDB',
+        'storeFeatures', jsonb_build_array('Product catalog', 'Cart', 'Checkout', 'Order management')
+      )
+      WHEN 'vps' THEN jsonb_build_object(
+        'virtualization', 'KVM',
+        'rootAccess', TRUE,
+        'operatingSystems', jsonb_build_array('Ubuntu', 'Debian', 'AlmaLinux'),
+        'ipv4', 1
+      )
+      WHEN 'special-personal-servers' THEN jsonb_build_object(
+        'serverClass', 'Personal server',
+        'dedicatedResources', TRUE,
+        'rootAccess', TRUE,
+        'operatingSystems', jsonb_build_array('Ubuntu', 'Debian', 'AlmaLinux'),
+        'ipv4', 1
+      )
+      ELSE '{}'::jsonb
     END
   ),
   updated_at = NOW()
