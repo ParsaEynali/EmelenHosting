@@ -8,14 +8,19 @@ function safeHref(value: string) {
 }
 
 function inlineMarkdown(value: string): ReactNode[] {
-  const pattern = /(\*\*[^*]+\*\*|~~[^~]+~~|`[^`]+`|\*[^*]+\*|\[[^\]]+\]\((?:https?:\/\/|mailto:|\/)[^)]+\))/g;
+  const pattern = /(!\[[^\]]*\]\((?:https?:\/\/|\/)[^)]+\)|\*\*[^*]+\*\*|~~[^~]+~~|`[^`]+`|\*[^*]+\*|\[[^\]]+\]\((?:https?:\/\/|mailto:|\/)[^)]+\))/g;
   const output: ReactNode[] = [];
   let cursor = 0;
   let match: RegExpExecArray | null;
   while ((match = pattern.exec(value)) !== null) {
     if (match.index > cursor) output.push(value.slice(cursor, match.index));
     const token = match[0];
-    if (token.startsWith('**')) output.push(<strong key={match.index}>{token.slice(2, -2)}</strong>);
+    if (token.startsWith('![')) {
+      const imageParts = /^!\[([^\]]*)\]\(([^)]+)\)$/.exec(token);
+      const src = imageParts ? safeHref(imageParts[2]) : undefined;
+      output.push(src ? <img key={match.index} src={src} alt={imageParts?.[1] ?? ''} loading="lazy" decoding="async" /> : token);
+    }
+    else if (token.startsWith('**')) output.push(<strong key={match.index}>{token.slice(2, -2)}</strong>);
     else if (token.startsWith('~~')) output.push(<del key={match.index}>{token.slice(2, -2)}</del>);
     else if (token.startsWith('`')) output.push(<code key={match.index}>{token.slice(1, -1)}</code>);
     else if (token.startsWith('*')) output.push(<em key={match.index}>{token.slice(1, -1)}</em>);
@@ -60,6 +65,12 @@ export function MarkdownContent({ content }: { content: string }) {
       }
       if (index < lines.length) index += 1;
       blocks.push(<pre className="markdown-code" key={blocks.length} data-language={language || undefined}><code>{code.join('\n')}</code></pre>);
+      continue;
+    }
+
+    if (/^\s*(?:-{3,}|\*{3,}|_{3,})\s*$/.test(line)) {
+      blocks.push(<hr key={blocks.length} />);
+      index += 1;
       continue;
     }
 
