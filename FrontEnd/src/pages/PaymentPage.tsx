@@ -28,6 +28,13 @@ export default function PaymentPage() {
   const { orderId = '' } = useParams();
   const queryClient = useQueryClient();
   const [result, setResult] = useState<PaymentResult | null>(null);
+  const [cardNumber, setCardNumber] = useState('0000 0000 0000 0000');
+  const [cvv2, setCvv2] = useState('000');
+  const [expiry, setExpiry] = useState('12/30');
+  const [otp, setOtp] = useState('123456');
+  const testCardValid =
+    cardNumber.replace(/\\s/g, '') === '0000000000000000' &&
+    cvv2 === '000' && expiry === '12/30' && otp === '123456';
   const orderQuery = useQuery({
     queryKey: ['order', orderId],
     queryFn: async () => (await api.get<{ order: Order }>(`/account/orders/${orderId}`)).data.order,
@@ -95,17 +102,20 @@ export default function PaymentPage() {
           ) : (
             <div className="bank-form">
               <div className="bank-amount"><span>مبلغ تراکنش</span><strong>{formatPrice(payment.amount, payment.currency)}</strong></div>
-              <label className="field"><span>شماره کارت نمایشی</span><input dir="ltr" readOnly value="6037 - XXXX - XXXX - 0000" /></label>
+              <label className="field"><span>شماره کارت آزمایشی</span><input dir="ltr" inputMode="numeric" autoComplete="off" maxLength={19} value={cardNumber} onChange={(event) => setCardNumber(event.target.value)} /></label>
               <div className="form-grid">
-                <label className="field"><span>تاریخ انقضا</span><input dir="ltr" readOnly value="MM / YY" /></label>
-                <label className="field"><span>رمز پویا</span><input dir="ltr" readOnly value="••••••" /></label>
+                <label className="field"><span>CVV2 آزمایشی</span><input dir="ltr" inputMode="numeric" autoComplete="off" maxLength={3} value={cvv2} onChange={(event) => setCvv2(event.target.value)} /></label>
+                <label className="field"><span>تاریخ انقضا</span><input dir="ltr" autoComplete="off" maxLength={5} value={expiry} onChange={(event) => setExpiry(event.target.value)} /></label>
               </div>
-              <p className="muted">شماره کارت، CVV2 و رمز واقعی وارد نکنید؛ این صفحه هیچ اطلاعات بانکی دریافت یا ذخیره نمی‌کند.</p>
+              <label className="field"><span>رمز پویای آزمایشی</span><input dir="ltr" inputMode="numeric" autoComplete="off" maxLength={6} value={otp} onChange={(event) => setOtp(event.target.value)} /></label>
+              <p className="payment-test-credentials">اطلاعات تست: کارت <b dir="ltr">0000 0000 0000 0000</b>، CVV2 <b>000</b>، انقضا <b dir="ltr">12/30</b> و رمز <b>123456</b>.</p>
+              <p className="muted">این اطلاعات ساختگی‌اند و فقط در همین مرورگر بررسی می‌شوند؛ هیچ شماره کارت یا رمز بانکی به سرور ارسال یا ذخیره نمی‌شود.</p>
               <div className="bank-reference">شماره پیگیری: <b dir="ltr">{payment.gatewayReference}</b></div>
               <div className="bank-actions">
-                <button className="button" type="button" disabled={finish.isPending} onClick={() => finish.mutate('SUCCESS')}>شبیه‌سازی پرداخت موفق</button>
-                <button className="button button-secondary" type="button" disabled={finish.isPending} onClick={() => finish.mutate('FAILED')}>شبیه‌سازی پرداخت ناموفق</button>
+                <button className="button" type="button" disabled={finish.isPending || !testCardValid} onClick={() => finish.mutate('SUCCESS')}>پرداخت آزمایشی</button>
+                <button className="button button-secondary" type="button" disabled={finish.isPending || !testCardValid} onClick={() => finish.mutate('FAILED')}>شبیه‌سازی خطای بانکی</button>
               </div>
+              {!testCardValid && <p className="form-error">برای ادامه، اطلاعات کارت تست را دقیقاً مطابق نمونه وارد کن.</p>}
               {finish.isError && <p className="form-error">{getErrorMessage(finish.error)}</p>}
             </div>
           )}
