@@ -84,13 +84,13 @@ WHERE o.status IN ('PAID', 'ACTIVE', 'COMPLETED')
 ON CONFLICT (order_id) DO NOTHING;
 
 UPDATE hosting_services s
-SET resources = jsonb_build_object(
+SET resources = COALESCE(s.resources, '{}'::jsonb) || jsonb_build_object(
   'storageMb', pl.storage_mb,
   'ramMb', pl.ram_mb,
   'cpuCores', pl.cpu_cores,
   'bandwidthGb', pl.bandwidth_gb,
   'websites', pl.websites,
   'features', pl.features
-) || COALESCE(s.resources, '{}'::jsonb)
+)
 FROM plans pl
 WHERE pl.id = s.plan_id AND s.status = 'ACTIVE';
