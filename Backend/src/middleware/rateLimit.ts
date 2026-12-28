@@ -7,10 +7,21 @@ interface Hit {
 }
 
 const hits = new Map<string, Hit>();
+let cleanupCounter = 0;
+
+function removeExpiredHits(now: number) {
+  cleanupCounter += 1;
+  if (cleanupCounter % 256 !== 0) return;
+
+  for (const [key, hit] of hits) {
+    if (hit.resetAt <= now) hits.delete(key);
+  }
+}
 
 export function rateLimit(max: number, windowMs = 15 * 60 * 1000) {
   return (req: Request, res: Response, next: NextFunction) => {
     const now = Date.now();
+    removeExpiredHits(now);
     const key = `${req.ip}:${req.baseUrl}${req.path}`;
     const current = hits.get(key);
     const hit =
