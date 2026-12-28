@@ -1,3 +1,4 @@
+import { randomUUID } from 'node:crypto';
 import { Router } from 'express';
 import { z } from 'zod';
 import { query } from '../database/pool.js';
@@ -231,7 +232,7 @@ serviceControlRouter.post('/:serviceId/actions', async (req, res) => {
   };
   const key = input.action === 'create-backup' ? 'backups' : 'lastActions';
   const entry = {
-    id: crypto.randomUUID(),
+    id: randomUUID(),
     action: input.action,
     label: labels[input.action],
     at: new Date().toISOString(),
