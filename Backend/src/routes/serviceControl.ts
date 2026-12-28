@@ -94,7 +94,7 @@ serviceControlRouter.post('/:serviceId/terminal', async (req, res) => {
   const allowed: Record<string, string> = {
     help: [
       'help  pwd  ls  ls -la  whoami  id  hostname  uname -a  date  uptime',
-      'df -h  free -h  ps aux  top  ip a  php -v  node -v  python --version',
+      'df -h  free -h  ps aux  top  ip a  php -v  node -v  npm -v  python --version  pip --version',
       'cat README.txt  cat /etc/os-release  clear',
     ].join('\\n'),
     pwd: home,
