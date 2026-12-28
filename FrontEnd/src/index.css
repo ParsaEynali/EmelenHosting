@@ -1150,3 +1150,7 @@ textarea:focus {
   .bank-actions { display: grid; }
   .bank-actions .button { width: 100%; }
 }
+
+.markdown-body img { display: block; max-width: 100%; height: auto; margin: 1.25rem auto; border-radius: 12px; }
+.markdown-body hr { margin-block: 2rem; border: 0; border-top: 1px solid var(--line); }
+.payment-test-credentials { padding: .8rem; color: #174b84; background: #edf5ff; border: 1px solid #cfe0fa; border-radius: 9px; font-size: .86rem; line-height: 1.9; }
