@@ -116,13 +116,74 @@ paymentsRouter.post('/:paymentId/complete', async (req, res) => {
       "UPDATE payment_transactions SET status = 'SUCCEEDED', updated_at = NOW() WHERE id = $1",
       [payment.id],
     );
+    const provisioned = await client.query(
+      `INSERT INTO hosting_services
+         (user_id, order_id, product_id, plan_id, status, resources, activated_at,
+          hostname, provisioned_at, control_state)
+       SELECT o.user_id, o.id, pl.product_id, pl.id, 'ACTIVE',
+         jsonb_build_object(
+           'storageMb', pl.storage_mb,
+           'ramMb', pl.ram_mb,
+           'cpuCores', pl.cpu_cores,
+           'bandwidthGb', pl.bandwidth_gb,
+           'websites', pl.websites,
+           'features', pl.features
+         ),
+         NOW(),
+         'srv-' || LEFT(REPLACE(o.id::text, '-', ''), 10) || '.elemenhost.app',
+         NOW(),
+         jsonb_build_object(
+           'phpVersion', '8.3',
+           'nodeVersion', '22 LTS',
+           'pythonVersion', '3.12',
+           'diskUsageMb', 64,
+           'bandwidthUsedGb', 0.4,
+           'sslEnabled', TRUE,
+           'databases', jsonb_build_array(
+             jsonb_build_object('name', 'eh_' || LEFT(REPLACE(o.id::text, '-', ''), 8) || '_main', 'engine', 'PostgreSQL 16', 'sizeMb', 24, 'status', 'ACTIVE')
+           ),
+           'domains', jsonb_build_array(
+             jsonb_build_object('name', 'srv-' || LEFT(REPLACE(o.id::text, '-', ''), 10) || '.elemenhost.app', 'type', 'Primary', 'status', 'ACTIVE')
+           ),
+           'emailAccounts', '[]'::jsonb,
+           'ftpAccounts', '[]'::jsonb,
+           'backups', jsonb_build_array(
+             jsonb_build_object('id', gen_random_uuid(), 'label', 'Initial service snapshot', 'createdAt', NOW(), 'sizeMb', 64)
+           ),
+           'cronJobs', '[]'::jsonb,
+           'files', jsonb_build_array(
+             jsonb_build_object('name', 'public_html', 'kind', 'directory', 'size', '—'),
+             jsonb_build_object('name', 'logs', 'kind', 'directory', 'size', '—'),
+             jsonb_build_object('name', 'README.txt', 'kind', 'file', 'size', '1.2 KB')
+           ),
+           'lastActions', '[]'::jsonb
+         )
+       FROM orders o
+       JOIN plans pl ON pl.id = o.plan_id
+       WHERE o.id = $1 AND o.user_id = $2
+       ON CONFLICT (order_id) DO NOTHING
+       RETURNING id`,
+      [payment.order_id, req.user!.id],
+    );
+    let serviceId = provisioned.rows[0]?.id as string | undefined;
+    if (!serviceId) {
+      const existingService = await client.query(
+        'SELECT id FROM hosting_services WHERE order_id = $1 AND user_id = $2',
+        [payment.order_id, req.user!.id],
+      );
+      serviceId = existingService.rows[0]?.id;
+    }
+    if (!serviceId) {
+      throw new HttpError(500, 'ساخت سرویس تکمیل نشد؛ تراکنش قابل ثبت نیست', 'SERVICE_PROVISION_FAILED');
+    }
+
     await client.query(
       `INSERT INTO notifications (user_id, title, message, type)
-       VALUES ($1, 'پرداخت آزمایشی موفق', 'پرداخت شبیه‌سازی‌شده سفارش شما با موفقیت ثبت شد.', 'ORDER')`,
+       VALUES ($1, 'سرویس شما آماده است', 'پرداخت ثبت شد و فضای اختصاصی سرویس شما ایجاد شد.', 'ORDER')`,
       [req.user!.id],
     );
 
-    return { paymentId: payment.id, status: 'SUCCEEDED', reference: payment.gateway_reference };
+    return { paymentId: payment.id, status: 'SUCCEEDED', reference: payment.gateway_reference, serviceId };
   });
 
   res.json({ result, simulated: true });
