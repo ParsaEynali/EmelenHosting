@@ -18,6 +18,7 @@ const RegisterPage = lazy(() => import('./pages/RegisterPage'));
 const ForgotPasswordPage = lazy(() => import('./pages/ForgotPasswordPage'));
 const ResetPasswordPage = lazy(() => import('./pages/ResetPasswordPage'));
 const PaymentPage = lazy(() => import('./pages/PaymentPage'));
+const ServiceWorkspacePage = lazy(() => import('./pages/ServiceWorkspacePage'));
 const DashboardPage = lazy(() => import('./pages/account/DashboardPage'));
 const ProfilePage = lazy(() => import('./pages/account/ProfilePage'));
 const OrdersPage = lazy(() => import('./pages/account/OrdersPage'));
@@ -39,6 +40,10 @@ export default function App() {
   return (
     <Suspense fallback={<div className="container section"><p>در حال بارگذاری...</p></div>}>
       <Routes>
+        <Route element={<RequireAuth />}>
+          <Route path="/payment/:orderId" element={<PaymentPage />} />
+          <Route path="/service/:serviceId" element={<ServiceWorkspacePage />} />
+        </Route>
         <Route element={<PublicLayout />}>
           <Route index element={<HomePage />} />
           <Route path="about" element={<AboutPage />} />
@@ -57,7 +62,6 @@ export default function App() {
           <Route path="forgot-password" element={<ForgotPasswordPage />} />
           <Route path="reset-password" element={<ResetPasswordPage />} />
           <Route element={<RequireAuth />}>
-            <Route path="payment/:orderId" element={<PaymentPage />} />
             <Route path="account" element={<AccountLayout />}>
               <Route index element={<Navigate to="dashboard" replace />} />
               <Route path="dashboard" element={<DashboardPage />} />
