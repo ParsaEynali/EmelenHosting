@@ -1,5 +1,5 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query';
-import { useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import { useAuth } from '../hooks/useAuth';
 import { api, getErrorMessage } from '../services/api';
@@ -17,6 +17,16 @@ export function PlanCard({ plan, product }: PlanCardProps) {
   const queryClient = useQueryClient();
   const paymentTab = useRef<Window | null>(null);
   const [popupError, setPopupError] = useState('');
+
+  useEffect(() => {
+    const handlePaymentMessage = (event: MessageEvent) => {
+      if (event.origin !== window.location.origin || event.data?.type !== 'elemenhost:service-created') return;
+      void queryClient.invalidateQueries({ queryKey: ['orders'] });
+      void queryClient.invalidateQueries({ queryKey: ['services'] });
+    };
+    window.addEventListener('message', handlePaymentMessage);
+    return () => window.removeEventListener('message', handlePaymentMessage);
+  }, [queryClient]);
 
   const order = useMutation({
     mutationFn: async () =>
