@@ -33,7 +33,7 @@ export default function PaymentPage() {
   const [expiry, setExpiry] = useState('12/30');
   const [otp, setOtp] = useState('123456');
   const testCardValid =
-    cardNumber.replace(/\\s/g, '') === '0000000000000000' &&
+    cardNumber.replace(/\s/g, '') === '0000000000000000' &&
     cvv2 === '000' && expiry === '12/30' && otp === '123456';
   const orderQuery = useQuery({
     queryKey: ['order', orderId],
