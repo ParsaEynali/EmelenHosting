@@ -4,22 +4,17 @@ import { z } from 'zod';
 import { config } from '../config/env.js';
 import { withTransaction } from '../database/transaction.js';
 import { authenticate } from '../middleware/auth.js';
+import { validate } from '../validators/schemas.js';
 import { HttpError } from '../utils/http.js';
 
 export const paymentsRouter = Router();
 paymentsRouter.use(authenticate);
 
-const completionSchema = z.object({
-  outcome: z.enum(['SUCCESS', 'FAILED']),
-});
+const completionSchema = z.object({ outcome: z.enum(['SUCCESS', 'FAILED']) });
 
 function ensureSimulationEnabled() {
   if (!config.paymentSimulationEnabled || config.nodeEnv === 'production') {
-    throw new HttpError(
-      403,
-      'درگاه آزمایشی فقط در محیط توسعه یا تست فعال است',
-      'SIMULATED_PAYMENT_DISABLED',
-    );
+    throw new HttpError(403, 'درگاه آزمایشی فقط در محیط توسعه یا تست فعال است', 'SIMULATED_PAYMENT_DISABLED');
   }
 }
 
@@ -27,27 +22,23 @@ paymentsRouter.post('/orders/:orderId/simulated', async (req, res) => {
   ensureSimulationEnabled();
 
   const payment = await withTransaction(async (client) => {
-    const orderResult = await client.query<{
-      id: string;
-      status: string;
-      total: string;
-      currency: string;
-    }>(
+    const orderResult = await client.query(
       'SELECT id, status, total, currency FROM orders WHERE id = $1 AND user_id = $2 FOR UPDATE',
       [req.params.orderId, req.user!.id],
     );
     const order = orderResult.rows[0];
-
-    if (!order) {
-      throw new HttpError(404, 'سفارش پیدا نشد', 'ORDER_NOT_FOUND');
-    }
-    if (order.status === 'PAID' || order.status === 'ACTIVE' || order.status === 'COMPLETED') {
+    if (!order) throw new HttpError(404, 'سفارش پیدا نشد', 'ORDER_NOT_FOUND');
+    if (['PAID', 'ACTIVE', 'COMPLETED'].includes(order.status)) {
       throw new HttpError(409, 'این سفارش قبلاً پرداخت شده است', 'ORDER_ALREADY_PAID');
     }
     if (order.status !== 'PENDING') {
       throw new HttpError(409, 'این سفارش در وضعیت قابل پرداخت نیست', 'ORDER_NOT_PAYABLE');
     }
 
+    await client.query(
+      "UPDATE payment_transactions SET status = 'FAILED', updated_at = NOW() WHERE order_id = $1 AND status = 'INITIATED' AND expires_at <= NOW()",
+      [order.id],
+    );
     const existing = await client.query(
       `SELECT id, order_id AS "orderId", amount, currency, status,
               gateway_reference AS "gatewayReference", expires_at AS "expiresAt"
@@ -75,26 +66,18 @@ paymentsRouter.post('/orders/:orderId/simulated', async (req, res) => {
 
 paymentsRouter.post('/:paymentId/complete', async (req, res) => {
   ensureSimulationEnabled();
-  const input = completionSchema.parse(req.body);
+  const input = validate(completionSchema, req.body);
 
   const result = await withTransaction(async (client) => {
-    const paymentResult = await client.query<{
-      id: string;
-      order_id: string;
-      status: string;
-      gateway_reference: string;
-      expires_at: Date;
-    }>(
+    const paymentResult = await client.query(
       `SELECT id, order_id, status, gateway_reference, expires_at
        FROM payment_transactions
        WHERE id = $1 AND user_id = $2 FOR UPDATE`,
       [req.params.paymentId, req.user!.id],
     );
     const payment = paymentResult.rows[0];
+    if (!payment) throw new HttpError(404, 'تراکنش پیدا نشد', 'PAYMENT_NOT_FOUND');
 
-    if (!payment) {
-      throw new HttpError(404, 'تراکنش پیدا نشد', 'PAYMENT_NOT_FOUND');
-    }
     if (payment.status !== 'INITIATED') {
       return {
         paymentId: payment.id,
@@ -109,12 +92,7 @@ paymentsRouter.post('/:paymentId/complete', async (req, res) => {
         "UPDATE payment_transactions SET status = 'FAILED', updated_at = NOW() WHERE id = $1",
         [payment.id],
       );
-      return {
-        paymentId: payment.id,
-        status: 'FAILED',
-        reference: payment.gateway_reference,
-        expired: true,
-      };
+      return { paymentId: payment.id, status: 'FAILED', reference: payment.gateway_reference, expired: true };
     }
 
     if (input.outcome === 'FAILED') {
@@ -122,11 +100,7 @@ paymentsRouter.post('/:paymentId/complete', async (req, res) => {
         "UPDATE payment_transactions SET status = 'FAILED', updated_at = NOW() WHERE id = $1",
         [payment.id],
       );
-      return {
-        paymentId: payment.id,
-        status: 'FAILED',
-        reference: payment.gateway_reference,
-      };
+      return { paymentId: payment.id, status: 'FAILED', reference: payment.gateway_reference };
     }
 
     const orderUpdate = await client.query(
@@ -139,8 +113,7 @@ paymentsRouter.post('/:paymentId/complete', async (req, res) => {
     }
 
     await client.query(
-      `UPDATE payment_transactions SET status = 'SUCCEEDED', updated_at = NOW()
-       WHERE id = $1`,
+      "UPDATE payment_transactions SET status = 'SUCCEEDED', updated_at = NOW() WHERE id = $1",
       [payment.id],
     );
     await client.query(
@@ -149,12 +122,7 @@ paymentsRouter.post('/:paymentId/complete', async (req, res) => {
       [req.user!.id],
     );
 
-    return {
-      paymentId: payment.id,
-      status: 'SUCCEEDED',
-      reference: payment.gateway_reference,
-      alreadyCompleted: false,
-    };
+    return { paymentId: payment.id, status: 'SUCCEEDED', reference: payment.gateway_reference };
   });
 
   res.json({ result, simulated: true });
