@@ -160,8 +160,8 @@ serviceControlRouter.post('/:serviceId/resources', async (req, res) => {
   const keys = { database: 'databases', domain: 'domains', email: 'emailAccounts', ftp: 'ftpAccounts' } as const;
   const key = keys[input.type];
   const duplicate = Array.isArray(service.control_state[key]) &&
-    (service.control_state[key] as Array<{ name?: string; address?: string }>).some((item) =>
-      (item.name ?? item.address)?.toLowerCase() === input.name.toLowerCase(),
+    (service.control_state[key] as Array<{ name?: string; address?: string; username?: string }>).some((item) =>
+      (item.name ?? item.address ?? item.username)?.toLowerCase() === input.name.toLowerCase(),
     );
   if (duplicate) throw new HttpError(409, 'این مورد قبلاً ایجاد شده است', 'RESOURCE_EXISTS');
 
@@ -181,10 +181,20 @@ serviceControlRouter.post('/:serviceId/resources', async (req, res) => {
        COALESCE(control_state -> $2, '[]'::jsonb) || $3::jsonb,
        TRUE
      ), updated_at = NOW()
-     WHERE id = $1 AND user_id = $4
+     WHERE id = $1 AND user_id = $4 AND status = 'ACTIVE'
+       AND NOT EXISTS (
+         SELECT 1 FROM jsonb_array_elements(COALESCE(control_state -> $2, '[]'::jsonb)) AS existing(value)
+         WHERE lower(COALESCE(existing.value ->> 'name', existing.value ->> 'address', existing.value ->> 'username', '')) = lower($5)
+       )
      RETURNING control_state AS "controlState"`,
-    [service.id, key, JSON.stringify([resource]), req.user!.id],
+    [service.id, key, JSON.stringify([resource]), req.user!.id, input.name],
   );
+  if (!updated.rows[0]) {
+    const current = await query('SELECT status FROM hosting_services WHERE id = $1 AND user_id = $2', [service.id, req.user!.id]);
+    if (!current.rows[0]) throw new HttpError(404, 'سرویس پیدا نشد', 'SERVICE_NOT_FOUND');
+    if (current.rows[0].status !== 'ACTIVE') throw new HttpError(409, 'این سرویس در حال حاضر فعال نیست', 'SERVICE_NOT_ACTIVE');
+    throw new HttpError(409, 'این مورد قبلاً ایجاد شده است', 'RESOURCE_EXISTS');
+  }
   res.status(201).json({ resource, controlState: updated.rows[0].controlState });
 });
 
@@ -210,10 +220,20 @@ serviceControlRouter.post('/:serviceId/files', async (req, res) => {
        COALESCE(control_state, '{}'::jsonb), '{files}',
        COALESCE(control_state -> 'files', '[]'::jsonb) || $2::jsonb, TRUE
      ), updated_at = NOW()
-     WHERE id = $1 AND user_id = $3
+     WHERE id = $1 AND user_id = $3 AND status = 'ACTIVE'
+       AND NOT EXISTS (
+         SELECT 1 FROM jsonb_array_elements(COALESCE(control_state -> 'files', '[]'::jsonb)) AS existing(value)
+         WHERE existing.value ->> 'name' = $4
+       )
      RETURNING control_state AS "controlState"`,
-    [service.id, JSON.stringify([file]), req.user!.id],
+    [service.id, JSON.stringify([file]), req.user!.id, input.name],
   );
+  if (!updated.rows[0]) {
+    const current = await query('SELECT status FROM hosting_services WHERE id = $1 AND user_id = $2', [service.id, req.user!.id]);
+    if (!current.rows[0]) throw new HttpError(404, 'سرویس پیدا نشد', 'SERVICE_NOT_FOUND');
+    if (current.rows[0].status !== 'ACTIVE') throw new HttpError(409, 'این سرویس در حال حاضر فعال نیست', 'SERVICE_NOT_ACTIVE');
+    throw new HttpError(409, 'فایلی با این نام وجود دارد', 'FILE_EXISTS');
+  }
   res.status(201).json({ file: { ...file, content: undefined }, controlState: updated.rows[0].controlState });
 });
 
