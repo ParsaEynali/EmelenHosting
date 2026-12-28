@@ -11,6 +11,7 @@ import { accountRouter } from './routes/account.js';
 import { authRouter } from './routes/auth.js';
 import { catalogRouter } from './routes/catalog.js';
 import { paymentsRouter } from './routes/payments.js';
+import { serviceControlRouter } from './routes/serviceControl.js';
 import { HttpError } from './utils/http.js';
 
 export const app = express();
@@ -38,6 +39,7 @@ app.use('/api/auth', authRouter);
 app.use('/api', catalogRouter);
 app.use('/api/account', accountRouter);
 app.use('/api/account/payments', paymentsRouter);
+app.use('/api/service-control', serviceControlRouter);
 app.use('/api/admin', adminRouter);
 
 app.use(notFound);

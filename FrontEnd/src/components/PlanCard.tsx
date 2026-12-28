@@ -1,5 +1,6 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query';
-import { Link, useLocation, useNavigate } from 'react-router-dom';
+import { useEffect, useRef, useState } from 'react';
+import { Link, useLocation } from 'react-router-dom';
 import { useAuth } from '../hooks/useAuth';
 import { api, getErrorMessage } from '../services/api';
 import type { Order, Plan, Product } from '../types';
@@ -13,16 +14,50 @@ interface PlanCardProps {
 export function PlanCard({ plan, product }: PlanCardProps) {
   const { user } = useAuth();
   const location = useLocation();
-  const navigate = useNavigate();
   const queryClient = useQueryClient();
+  const paymentTab = useRef<Window | null>(null);
+  const [popupError, setPopupError] = useState('');
+
+  useEffect(() => {
+    const handlePaymentMessage = (event: MessageEvent) => {
+      if (event.origin !== window.location.origin || event.data?.type !== 'elemenhost:service-created') return;
+      void queryClient.invalidateQueries({ queryKey: ['orders'] });
+      void queryClient.invalidateQueries({ queryKey: ['services'] });
+    };
+    window.addEventListener('message', handlePaymentMessage);
+    return () => window.removeEventListener('message', handlePaymentMessage);
+  }, [queryClient]);
+
   const order = useMutation({
     mutationFn: async () =>
       (await api.post<{ order: Order }>('/account/orders', { planId: plan.id })).data,
     onSuccess: ({ order: createdOrder }) => {
       void queryClient.invalidateQueries({ queryKey: ['orders'] });
-      navigate(`/payment/${createdOrder.id}`);
+      const url = `${window.location.origin}/payment/${createdOrder.id}`;
+      if (paymentTab.current && !paymentTab.current.closed) {
+        paymentTab.current.location.replace(url);
+      } else {
+        window.location.assign(url);
+      }
+    },
+    onError: () => {
+      paymentTab.current?.close();
+      paymentTab.current = null;
     },
   });
+
+  const startCheckout = () => {
+    setPopupError('');
+    const tab = window.open('about:blank', '_blank');
+    if (!tab) {
+      setPopupError('مرورگر اجازه باز کردن تب جدید را نداد. Pop-up را برای این سایت فعال کن و دوباره تلاش کن.');
+      return;
+    }
+    paymentTab.current = tab;
+    tab.document.title = 'ElemenHost | Secure Checkout';
+    if (tab.document.body) tab.document.body.textContent = 'ElemenHost — در حال ثبت سفارش و انتقال به درگاه پرداخت...';
+    order.mutate();
+  };
 
   const specs = [
     { label: 'فضای ذخیره‌سازی', value: `${resourceValue(plan.storageMb)} مگابایت` },
@@ -43,9 +78,10 @@ export function PlanCard({ plan, product }: PlanCardProps) {
       </ul>
       <p className="muted">{plan.supportStatus}</p>
       {order.isError && <p className="form-error">{getErrorMessage(order.error)}</p>}
+      {popupError && <p className="form-error">{popupError}</p>}
       {user ? (
-        <button className="button" type="button" disabled={order.isPending} onClick={() => order.mutate()}>
-          {order.isPending ? 'در حال ثبت سفارش...' : 'سفارش و پرداخت'}
+        <button className="button" type="button" disabled={order.isPending} onClick={startCheckout}>
+          {order.isPending ? 'در حال ثبت سفارش...' : 'سفارش و پرداخت در تب جدید'}
         </button>
       ) : (
         <Link className="button" to="/login" state={{ from: location.pathname }}>ورود و سفارش</Link>

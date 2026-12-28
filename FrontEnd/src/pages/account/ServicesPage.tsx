@@ -45,6 +45,7 @@ export default function ServicesPage() {
               <strong>دامنه:</strong> {service.domain ?? 'تعیین می‌شود'}
             </p>
             <small>ثبت شده در {formatDate(service.createdAt)}</small>
+            {service.status === "ACTIVE" && <a className="button" href={`/service/${service.id}`} target="_blank" rel="noopener noreferrer">ورود به فضای اختصاصی ↗</a>}
           </article>
         ))}
       </div>
