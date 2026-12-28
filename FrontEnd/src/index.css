@@ -1034,3 +1034,119 @@ textarea:focus {
     transition: none !important;
   }
 }
+
+
+/* ElemenHost home page refresh */
+.hero-modern {
+  position: relative;
+  overflow: hidden;
+  color: #fff;
+  background: radial-gradient(circle at 82% 18%, #244b9e 0, transparent 34%), linear-gradient(125deg, #0d1730, #142d5c 58%, #1d4388);
+}
+.hero-modern::after {
+  position: absolute;
+  inset: auto -8rem -16rem auto;
+  width: 34rem;
+  height: 34rem;
+  border: 1px solid rgba(255,255,255,.12);
+  border-radius: 50%;
+  content: "";
+  pointer-events: none;
+}
+.hero-modern .eyebrow { color: #9dbaff; }
+.hero-modern .lead { max-width: 650px; color: #d3def5; }
+.hero-modern .button-secondary { color: #fff; background: rgba(255,255,255,.08); border-color: rgba(255,255,255,.28); }
+.hero-modern .button-secondary:hover { background: rgba(255,255,255,.16); }
+.hero-copy, .hero-visual { position: relative; z-index: 1; }
+.hero-trust { display: flex; flex-wrap: wrap; gap: .55rem; margin-top: 1.5rem; }
+.hero-trust span { padding: .35rem .7rem; color: #dce7ff; background: rgba(255,255,255,.08); border: 1px solid rgba(255,255,255,.13); border-radius: 999px; font-size: .82rem; }
+.hero-visual { padding: 1.1rem; background: rgba(7,17,39,.45); border: 1px solid rgba(255,255,255,.16); border-radius: 22px; box-shadow: 0 25px 70px rgba(0,0,0,.2); backdrop-filter: blur(14px); }
+.hero-visual-top { display: flex; align-items: center; gap: .55rem; color: #dce7ff; font-size: .88rem; }
+.hero-live-dot { width: 9px; height: 9px; background: #49d69a; border-radius: 50%; box-shadow: 0 0 0 5px rgba(73,214,154,.13); }
+.hero-code-window { margin-top: 1rem; padding: 1rem; color: #dce7ff; background: #0a1328; border: 1px solid rgba(255,255,255,.1); border-radius: 14px; }
+.hero-code-window > div { display: flex; align-items: center; gap: .35rem; padding-bottom: .85rem; color: #8094bc; border-bottom: 1px solid rgba(255,255,255,.1); font-size: .75rem; }
+.hero-code-window i { width: 8px; height: 8px; background: #f27b79; border-radius: 50%; }
+.hero-code-window i:nth-child(2) { background: #f3c76b; }
+.hero-code-window i:nth-child(3) { background: #55c995; }
+.hero-code-window span { margin-inline-start: .5rem; }
+.hero-code-window pre { overflow-x: auto; margin: 1rem 0; color: #9ee5c2; line-height: 1.9; }
+.hero-code-window > strong { color: #fff; font-size: .9rem; }
+.hero-mini-grid { display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap: .65rem; margin-top: .75rem; }
+.hero-mini-grid > div { display: grid; gap: .2rem; padding: .75rem; background: rgba(255,255,255,.07); border: 1px solid rgba(255,255,255,.1); border-radius: 11px; }
+.hero-mini-grid strong { color: #fff; font-size: .9rem; }
+.hero-mini-grid span { color: #b7c8e8; font-size: .72rem; }
+.section-heading-centered { margin-inline: auto; text-align: center; }
+.section-heading-centered .lead { margin-inline: auto; }
+.home-advantages { background: #eef3fb; border-block: 1px solid #e0e8f4; }
+.home-advantage > span, .step-number { display: inline-flex; margin-bottom: 1rem; color: var(--primary); font-weight: 900; letter-spacing: .08em; }
+.home-advantage h3 { margin-bottom: .65rem; }
+.home-advantage p, .home-steps p { margin-bottom: 0; color: var(--muted); }
+.home-cta { padding-block: 3rem; color: #fff; background: #142d5c; }
+.home-cta .eyebrow { color: #a9c1ff; }
+.home-cta h2 { margin-bottom: .5rem; }
+.home-cta p { margin-bottom: 0; color: #d3def5; }
+.home-cta-inner { display: flex; align-items: center; justify-content: space-between; gap: 2rem; }
+.home-cta .button-secondary { color: #fff; background: transparent; border-color: rgba(255,255,255,.35); }
+
+/* Safe Markdown article rendering */
+.markdown-body { color: #263449; font-size: 1rem; line-height: 2; overflow-wrap: anywhere; }
+.markdown-body > :first-child { margin-top: 0; }
+.markdown-body > :last-child { margin-bottom: 0; }
+.markdown-body h2, .markdown-body h3, .markdown-body h4 { margin: 2rem 0 .8rem; color: #172033; }
+.markdown-body h2 { padding-bottom: .45rem; border-bottom: 1px solid var(--line); }
+.markdown-body ul, .markdown-body ol { padding-inline-start: 1.6rem; }
+.markdown-body li { padding-block: .15rem; }
+.markdown-body blockquote { margin: 1.25rem 0; padding: .75rem 1rem; color: #475569; background: #f3f6fc; border-inline-start: 4px solid var(--primary); border-radius: 8px; }
+.markdown-body blockquote p { margin: .25rem 0; }
+.markdown-body code { padding: .12rem .35rem; color: #9b2451; background: #f7edf2; border-radius: 5px; font-family: Consolas, monospace; font-size: .9em; }
+.markdown-body .markdown-code { overflow-x: auto; padding: 1rem; color: #e2e8f0; background: #101a2d; border-radius: 12px; direction: ltr; text-align: left; }
+.markdown-body .markdown-code code { padding: 0; color: inherit; background: transparent; }
+.markdown-table { margin-block: 1.25rem; }
+.markdown-table table { min-width: 420px; }
+.markdown-table th { white-space: nowrap; }
+.article-header { margin-bottom: 1.5rem; }
+.article-header .lead { margin-bottom: .75rem; }
+.markdown-editor-toolbar { display: flex; flex-wrap: wrap; align-items: center; gap: .6rem; margin-bottom: .65rem; }
+.markdown-editor-toolbar strong { margin-inline-end: auto; }
+.markdown-preview { max-width: 100%; margin-bottom: 1rem; }
+.markdown-help { margin-top: -.25rem; font-size: .85rem; }
+
+/* Simulated bank gateway */
+.payment-page { max-width: 720px; }
+.payment-security-note { display: grid; gap: .2rem; margin-bottom: 1rem; padding: .85rem 1rem; color: #075e43; background: #eafaf2; border: 1px solid #b9eed3; border-radius: 12px; }
+.payment-security-note span { font-size: .88rem; }
+.payment-order { margin-bottom: 1rem; }
+.payment-order h1 { margin-bottom: .3rem; font-size: 1.5rem; }
+.payment-total, .bank-amount { display: flex; align-items: center; justify-content: space-between; gap: 1rem; padding-top: 1rem; border-top: 1px solid var(--line); }
+.payment-total strong, .bank-amount strong { color: var(--primary-dark); font-size: 1.2rem; }
+.bank-card { overflow: hidden; background: #fff; border: 1px solid #d6deeb; border-radius: 18px; box-shadow: 0 16px 45px rgba(15,23,42,.08); }
+.bank-card-header { display: flex; align-items: center; gap: .8rem; padding: 1.1rem 1.25rem; color: #fff; background: linear-gradient(110deg,#14376d,#2457a6); }
+.bank-brand-mark { width: 42px; height: 42px; display: grid; place-items: center; color: #173a73; background: #fff; border-radius: 12px; font-size: 1.3rem; font-weight: 900; }
+.bank-card-header > div:nth-child(2) { display: grid; gap: .15rem; }
+.bank-card-header small { color: #d3e1ff; }
+.bank-test-pill { margin-inline-start: auto; padding: .25rem .5rem; color: #fff; background: rgba(255,255,255,.15); border: 1px solid rgba(255,255,255,.25); border-radius: 6px; font-size: .7rem; letter-spacing: .08em; }
+.bank-intro, .bank-form { padding: 1.35rem; }
+.bank-intro h2 { margin-bottom: .5rem; }
+.bank-intro p { color: var(--muted); }
+.bank-submit { width: 100%; margin-top: .75rem; }
+.bank-form .field { margin-top: 1rem; }
+.bank-form input[readonly] { color: #64748b; background: #f7f9fc; border-style: dashed; }
+.bank-reference { margin-block: 1rem; padding: .8rem; background: #f3f6fc; border-radius: 8px; font-size: .88rem; }
+.bank-reference b { letter-spacing: .04em; }
+.bank-actions { display: flex; flex-wrap: wrap; gap: .7rem; }
+.payment-result { display: grid; justify-items: center; gap: .6rem; margin-top: 1rem; text-align: center; }
+.payment-result h2, .payment-result p { margin: 0; }
+.payment-result-success { border-color: #a8e5c4; }
+.payment-result-failed { border-color: #f1c0bd; }
+.payment-result-icon { width: 54px; height: 54px; display: grid; place-items: center; color: #fff; background: var(--success); border-radius: 50%; font-size: 2rem; font-weight: 800; }
+.payment-result-failed .payment-result-icon { background: var(--danger); }
+.payment-back { margin-top: 1rem; text-align: center; }
+
+@media (max-width: 860px) {
+  .home-cta-inner { align-items: flex-start; flex-direction: column; }
+}
+@media (max-width: 560px) {
+  .hero-mini-grid { grid-template-columns: 1fr 1fr; }
+  .bank-actions { display: grid; }
+  .bank-actions .button { width: 100%; }
+}
