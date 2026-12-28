@@ -18,10 +18,11 @@ type ServiceWorkspace = {
 type TerminalLine = { command: string; output: string; createdAt?: string; clear?: boolean };
 type ResourceInput = { type: 'database' | 'domain' | 'email' | 'ftp'; name: string };
 type FileInput = { name: string; kind: 'file' | 'directory'; content: string };
-type Tab = 'overview' | 'files' | 'databases' | 'domains' | 'email' | 'ftp' | 'apps' | 'security' | 'backups' | 'metrics' | 'cron' | 'terminal';
+type Tab = 'overview' | 'activity' | 'files' | 'databases' | 'domains' | 'email' | 'ftp' | 'apps' | 'security' | 'backups' | 'metrics' | 'cron' | 'terminal';
 
 const navItems: Array<[Tab, string]> = [
   ['overview', 'نمای کلی'],
+  ['activity', 'گزارش فعالیت'],
   ['files', 'مدیریت فایل'],
   ['databases', 'پایگاه داده'],
   ['domains', 'دامنه و DNS'],
@@ -66,6 +67,7 @@ export default function ServiceWorkspacePage() {
   const [fileName, setFileName] = useState('');
   const [fileContent, setFileContent] = useState('');
   const [fileKind, setFileKind] = useState<'file' | 'directory'>('file');
+  const [hostnameCopied, setHostnameCopied] = useState(false);
 
   const serviceQuery = useQuery({
     queryKey: ['service-workspace', serviceId],
@@ -102,6 +104,14 @@ export default function ServiceWorkspacePage() {
   });
 
   const service = serviceQuery.data?.service;
+  const copyHostname = async () => {
+    if (!service?.hostname) return;
+    try {
+      await navigator.clipboard.writeText(service.hostname);
+      setHostnameCopied(true);
+      window.setTimeout(() => setHostnameCopied(false), 1600);
+    } catch { setHostnameCopied(false); }
+  };
   const history = useMemo(
     () => [...(serviceQuery.data?.terminalHistory ?? []), ...terminal],
     [serviceQuery.data, terminal],
@@ -128,6 +138,8 @@ export default function ServiceWorkspacePage() {
   const files = asRows(state.files);
   const backups = asRows(state.backups);
   const cronJobs = asRows(state.cronJobs);
+  const recentActions = asRows(state.lastActions).slice(0, 8);
+  const serviceIsActive = service.status === 'ACTIVE';
   const title = navItems.find(([key]) => key === active)?.[1] ?? 'نمای کلی';
   const storageMb = Number(resources.storageMb ?? 5120);
   const usedStorageMb = Number(state.diskUsageMb ?? 64);
@@ -165,7 +177,7 @@ export default function ServiceWorkspacePage() {
       <section className="workspace-main">
         <header className="workspace-topbar">
           <div><small>ELEMEN HOST APP / {service.hostname}</small><h1>{title}</h1></div>
-          <div className="workspace-top-actions"><span className="workspace-online">● فعال</span><button onClick={() => serviceQuery.refetch()}>به‌روزرسانی</button></div>
+          <div className="workspace-top-actions"><span className={serviceIsActive ? 'workspace-online' : 'workspace-offline'}>● {serviceIsActive ? 'سرویس فعال' : service.status}</span><button className="workspace-copy-host" onClick={copyHostname}>{hostnameCopied ? 'کپی شد ✓' : 'کپی آدرس سرویس'}</button><button onClick={() => serviceQuery.refetch()}>به‌روزرسانی</button></div>
         </header>
 
         {active === 'overview' && <>
@@ -174,7 +186,7 @@ export default function ServiceWorkspacePage() {
             <div className="workspace-host-icon">{isVps ? '⌘' : isWordPress ? 'W' : isNode ? 'JS' : isPython ? 'Py' : 'EH'}</div>
           </div>
           <div className="workspace-stat-grid">
-            <article><small>وضعیت سرویس</small><strong>فعال</strong><span>{service.hostname}</span></article>
+            <article><small>وضعیت سرویس</small><strong>{serviceIsActive ? 'فعال' : service.status}</strong><span>{service.hostname}</span></article>
             <article><small>فضای دیسک</small><strong>{formatBytes(storageMb)}</strong><span>{formatBytes(usedStorageMb)} استفاده‌شده · {diskPercent}%</span></article>
             <article><small>حافظه RAM</small><strong>{formatBytes(memoryMb)}</strong><span>{text(resources.cpuCores, '1')} vCPU</span></article>
             <article><small>پهنای باند</small><strong>{text(resources.bandwidthGb, '100')} GB</strong><span>{text(state.bandwidthUsedGb, '0.4')} GB مصرف‌شده</span></article>
@@ -186,15 +198,30 @@ export default function ServiceWorkspacePage() {
             <article className="workspace-card"><h3>{isVps ? 'ترمینال سرور' : 'مدیریت Runtime'}</h3><p>{isVps ? 'فرمان‌های مدیریتی Linux و اطلاعات سیستم' : 'نسخه‌های PHP، Node.js و Python'}</p><button onClick={() => setActive(isVps ? 'terminal' : 'apps')}>باز کردن</button></article>
           </div>
           <div className="workspace-panel workspace-quick-actions">
-            <h2>عملیات سریع</h2>
+            <div className="workspace-panel-heading"><div><h2>عملیات سریع</h2><p>دسترسی مستقیم به کارهای پرتکرار سرویس</p></div><button onClick={() => setActive('activity')}>مشاهده گزارش فعالیت ←</button></div>
             <div className="workspace-toolbar">
               <button onClick={() => action.mutate('create-backup')}>تهیه نسخه پشتیبان</button>
               <button onClick={() => action.mutate('clear-cache')}>پاک‌سازی کش</button>
               <button onClick={() => action.mutate('scan-security')}>بررسی امنیتی</button>
               <button onClick={() => action.mutate('restart-service')}>راه‌اندازی مجدد</button>
             </div>
+            <div className="workspace-activity-strip"><span className="workspace-activity-dot" /> آخرین تغییرات و عملیات این سرویس در گزارش فعالیت ثبت می‌شوند.</div>
           </div>
         </>}
+
+        {active === 'activity' && <section className="workspace-panel">
+          <div className="workspace-panel-heading"><div><h2>گزارش فعالیت سرویس</h2><p>تاریخچه عملیات مدیریتی و فرمان‌های ثبت‌شده برای این سرویس</p></div><span className="workspace-path">ACTIVITY LOG</span></div>
+          <h3 className="workspace-subheading">عملیات مدیریتی</h3>
+          <div className="workspace-audit-list">
+            {recentActions.map((entry, index) => <article key={String(entry.id ?? index)}><span className="workspace-audit-icon">✓</span><div><b>{text(entry.label, text(entry.action, 'عملیات سرویس'))}</b><small>{entry.at ? new Date(String(entry.at)).toLocaleString('fa-IR') : 'زمان ثبت نشده'}</small></div><code>{text(entry.action)}</code></article>)}
+            {!recentActions.length && <div className="workspace-empty">هنوز عملیات مدیریتی ثبت نشده است.</div>}
+          </div>
+          <h3 className="workspace-subheading">تاریخچه ترمینال</h3>
+          <div className="workspace-audit-list workspace-terminal-audit">
+            {(serviceQuery.data?.terminalHistory ?? []).slice(-12).reverse().map((entry, index) => <article key={index}><span className="workspace-audit-icon">$</span><div><b dir="ltr">{entry.command}</b><small>{entry.createdAt ? new Date(entry.createdAt).toLocaleString('fa-IR') : '—'}</small><pre>{entry.output}</pre></div></article>)}
+            {!(serviceQuery.data?.terminalHistory ?? []).length && <div className="workspace-empty">هنوز فرمانی در ترمینال ثبت نشده است.</div>}
+          </div>
+        </section>}
 
         {active === 'files' && <section className="workspace-panel">
           <div className="workspace-panel-heading"><div><h2>مدیریت فایل</h2><p>مسیر اصلی وب‌سایت: <code>/home/elemenhost/public_html</code></p></div><span className="workspace-path">File Manager</span></div>
@@ -317,7 +344,7 @@ export default function ServiceWorkspacePage() {
         </section>}
 
         {active === 'terminal' && <section className="workspace-panel terminal-panel">
-          <div className="terminal-heading"><div><h2>{isVps ? 'Linux Server Terminal' : 'Application Terminal'}</h2><small dir="ltr">{service.hostname} · {isVps ? 'root shell' : 'restricted shell'}</small></div><span>● connected</span></div>
+          <div className="terminal-heading"><div><h2>{isVps ? 'Linux Server Terminal' : 'Application Terminal'}</h2><small dir="ltr">{service.hostname} · {isVps ? 'restricted administrator environment' : 'application command environment'}</small></div><span>● آماده</span></div>
           <div className="terminal-output" aria-live="polite">
             <div>ElemenHost Linux Environment [Kernel 6.8.0]</div>
             <div>{terminalHelp}</div>
