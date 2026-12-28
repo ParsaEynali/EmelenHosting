@@ -4,14 +4,7 @@ import { RequireAdmin, RequireAuth } from './components/RequireAuth';
 import { AccountLayout } from './layouts/AccountLayout';
 import { AdminLayout } from './layouts/AdminLayout';
 import { PublicLayout } from './layouts/PublicLayout';
-import {
-  AboutPage,
-  FaqPage,
-  NotFoundPage,
-  PrivacyPage,
-  ServicesPage,
-  TermsPage,
-} from './pages/StaticPages';
+import { AboutPage, FaqPage, NotFoundPage, PrivacyPage, ServicesPage, TermsPage } from './pages/StaticPages';
 
 const HomePage = lazy(() => import('./pages/HomePage'));
 const ProductsPage = lazy(() => import('./pages/ProductsPage'));
@@ -24,6 +17,7 @@ const LoginPage = lazy(() => import('./pages/LoginPage'));
 const RegisterPage = lazy(() => import('./pages/RegisterPage'));
 const ForgotPasswordPage = lazy(() => import('./pages/ForgotPasswordPage'));
 const ResetPasswordPage = lazy(() => import('./pages/ResetPasswordPage'));
+const PaymentPage = lazy(() => import('./pages/PaymentPage'));
 const DashboardPage = lazy(() => import('./pages/account/DashboardPage'));
 const ProfilePage = lazy(() => import('./pages/account/ProfilePage'));
 const OrdersPage = lazy(() => import('./pages/account/OrdersPage'));
@@ -31,9 +25,7 @@ const AccountServicesPage = lazy(() => import('./pages/account/ServicesPage'));
 const TicketsPage = lazy(() => import('./pages/account/TicketsPage'));
 const TicketDetailPage = lazy(() => import('./pages/account/TicketDetailPage'));
 const SettingsPage = lazy(() => import('./pages/account/SettingsPage'));
-const AdminDashboardPage = lazy(
-  () => import('./pages/admin/AdminDashboardPage'),
-);
+const AdminDashboardPage = lazy(() => import('./pages/admin/AdminDashboardPage'));
 const AdminUsersPage = lazy(() => import('./pages/admin/AdminUsersPage'));
 const AdminProductsPage = lazy(() => import('./pages/admin/AdminProductsPage'));
 const AdminPlansPage = lazy(() => import('./pages/admin/AdminPlansPage'));
@@ -45,13 +37,7 @@ const AdminSettingsPage = lazy(() => import('./pages/admin/AdminSettingsPage'));
 
 export default function App() {
   return (
-    <Suspense
-      fallback={
-        <div className="container section">
-          <p>در حال بارگذاری...</p>
-        </div>
-      }
-    >
+    <Suspense fallback={<div className="container section"><p>در حال بارگذاری...</p></div>}>
       <Routes>
         <Route element={<PublicLayout />}>
           <Route index element={<HomePage />} />
@@ -71,6 +57,7 @@ export default function App() {
           <Route path="forgot-password" element={<ForgotPasswordPage />} />
           <Route path="reset-password" element={<ResetPasswordPage />} />
           <Route element={<RequireAuth />}>
+            <Route path="payment/:orderId" element={<PaymentPage />} />
             <Route path="account" element={<AccountLayout />}>
               <Route index element={<Navigate to="dashboard" replace />} />
               <Route path="dashboard" element={<DashboardPage />} />
