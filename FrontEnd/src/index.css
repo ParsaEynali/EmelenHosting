@@ -1273,3 +1273,45 @@ textarea:focus {
 .gateway-footer a{color:#64748b}
 @media(max-width:760px){.gateway-container{padding-top:1.5rem}.gateway-layout{grid-template-columns:1fr}.gateway-summary{order:-1}.gateway-header{height:66px}.gateway-header-meta{gap:.5rem}.gateway-lock{display:none}.gateway-page-heading{align-items:flex-start}.gateway-brand-seal{width:50px;height:50px}.gateway-steps{gap:.45rem;padding:.8rem}.gateway-steps>div{gap:.3rem;font-size:.7rem}.gateway-steps>div i{width:22px;height:22px}.gateway-summary{padding:1rem}.gateway-summary-details{grid-template-columns:1fr 1fr}.gateway-footer{gap:.8rem}}
 @media(max-width:420px){.gateway-env{font-size:.67rem}.gateway-steps>div span{max-width:62px;white-space:normal}.gateway-card-preview{min-height:155px;padding:1rem}.gateway-card-preview>strong{margin:1.6rem 0 1.2rem;font-size:1rem}.gateway-summary-details{grid-template-columns:1fr}}
+
+
+/* Refined motion system — restrained, fast, and accessible */
+@keyframes eh-fade-up{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:translateY(0)}}
+@keyframes eh-soft-in{from{opacity:0;transform:scale(.975)}to{opacity:1;transform:scale(1)}}
+@keyframes eh-orbit-float{0%,100%{transform:translateY(0) rotate(-1deg)}50%{transform:translateY(-7px) rotate(1deg)}}
+@keyframes eh-shimmer{0%{background-position:180% 0}100%{background-position:-180% 0}}
+@keyframes eh-pulse-ring{0%{box-shadow:0 0 0 0 #15915f32}70%{box-shadow:0 0 0 10px #15915f00}100%{box-shadow:0 0 0 0 #15915f00}}
+.gateway-container{animation:eh-fade-up .55s cubic-bezier(.2,.7,.25,1) both}
+.gateway-header{animation:eh-soft-in .35s ease-out both}
+.gateway-hero-art{width:76px;height:76px;object-fit:contain;filter:drop-shadow(0 10px 16px #2869c826);animation:eh-orbit-float 5s ease-in-out infinite;transition:filter .25s,transform .25s}
+.gateway-hero-art:hover{filter:drop-shadow(0 14px 20px #2869c84a);transform:scale(1.06)}
+.gateway-steps{animation:eh-fade-up .5s .08s both}
+.gateway-layout{animation:eh-fade-up .55s .14s both}
+.gateway-bank-card,.gateway-summary,.gateway-state-card{transition:transform .24s ease,box-shadow .24s ease,border-color .24s ease}
+.gateway-bank-card:hover,.gateway-summary:hover{transform:translateY(-3px);border-color:#c8d8ed;box-shadow:0 18px 42px #172b4d13}
+.gateway-bank-emblem{transition:transform .25s cubic-bezier(.2,.8,.2,1),box-shadow .25s}
+.gateway-bank-card:hover .gateway-bank-emblem{transform:rotate(-7deg) scale(1.06);box-shadow:0 7px 16px #0b1c362b}
+.gateway-primary-button,.gateway-secondary-button,.gateway-decline-button,.gateway-reference-row button,.gateway-top-actions button{transition:transform .18s ease,box-shadow .18s ease,background-color .18s ease,border-color .18s ease,color .18s ease}
+.gateway-primary-button:not(:disabled):hover{transform:translateY(-2px);box-shadow:0 10px 22px #2457d63b}
+.gateway-primary-button:not(:disabled):active,.gateway-secondary-button:active{transform:translateY(0) scale(.985)}
+.gateway-secondary-button:hover{transform:translateY(-1px);border-color:#a9c1e7;box-shadow:0 7px 16px #1e4f9d12}
+.gateway-reference-row button:hover{background:#edf4ff;border-color:#a9c1e7}
+.gateway-product-icon{transition:transform .2s ease,background .2s ease}
+.gateway-summary:hover .gateway-product-icon{transform:rotate(5deg) scale(1.06);background:#e2edff}
+.gateway-support{transition:background .2s ease,transform .2s ease}
+.gateway-support:hover{transform:translateX(-2px);background:#edf4ff}
+.gateway-support a:hover,.gateway-back-link:hover,.gateway-footer a:hover{color:#174c9d;text-decoration:underline}
+.gateway-otp-input{transition:border-color .2s,box-shadow .2s,background .2s}
+.gateway-otp-input:focus{outline:none;border-color:#3478d8;box-shadow:0 0 0 4px #3478d81b;background:#fff}
+.gateway-card-preview{transition:transform .3s ease,box-shadow .3s ease}
+.gateway-card-preview:hover{transform:translateY(-3px) rotate(-.35deg);box-shadow:0 18px 32px #17365b3b}
+.gateway-result{animation:eh-soft-in .35s ease-out both}
+.gateway-result-success .gateway-result-icon{animation:eh-pulse-ring 1.8s ease-out 2}
+.gateway-spinner{will-change:transform}
+.gateway-env{transition:background .2s,border-color .2s}
+.gateway-env:hover{background:#eff5ff;border-color:#bfd2ec}
+.gateway-steps>div i{transition:transform .2s,background .2s}
+.gateway-steps>div.is-complete i{animation:eh-soft-in .3s ease-out}
+.gateway-primary-button:focus-visible,.gateway-secondary-button:focus-visible,.gateway-decline-button:focus-visible,.gateway-reference-row button:focus-visible,.gateway-brand:focus-visible,.gateway-footer a:focus-visible,.gateway-back-link:focus-visible{outline:3px solid #6da6ff;outline-offset:3px}
+@media(max-width:760px){.gateway-hero-art{width:58px;height:58px}}
+@media(prefers-reduced-motion:reduce){.gateway-shell *,.gateway-shell *:before,.gateway-shell *:after{animation-duration:.01ms!important;animation-iteration-count:1!important;scroll-behavior:auto!important;transition-duration:.01ms!important}}
