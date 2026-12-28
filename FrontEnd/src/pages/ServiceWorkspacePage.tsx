@@ -245,7 +245,7 @@ export default function ServiceWorkspacePage() {
         {active === 'databases' && <section className="workspace-panel">
           <h2>پایگاه‌های داده</h2><p>پایگاه داده و کاربر جداگانه برای اپلیکیشن خود بسازید.</p>
           <div className="table-wrap"><table><thead><tr><th>نام پایگاه داده</th><th>موتور</th><th>حجم</th><th>وضعیت</th></tr></thead><tbody>
-            {databases.map((db, i) => <tr key={String(db.name ?? i)}><td dir="ltr">{text(db.name)}</td><td>{text(db.engine, 'PostgreSQL 16')}</td><td>{text(db.sizeMb, 0)} MB</td><td><span className="workspace-online">فعال</span></td></tr>)}
+            {databases.map((db, i) => <tr key={String(db.name ?? i)}><td dir="ltr">{text(db.name)}</td><td>{text(db.engine, 'PostgreSQL 16')}</td><td>{text(db.sizeMb, '0')} MB</td><td><span className="workspace-online">فعال</span></td></tr>)}
             {!databases.length && <tr><td colSpan={4}>پایگاه داده‌ای وجود ندارد.</td></tr>}
           </tbody></table></div>
           <form className="workspace-inline-form" onSubmit={(event) => { event.preventDefault(); addResource('database'); }}>
@@ -272,7 +272,7 @@ export default function ServiceWorkspacePage() {
         {active === 'email' && <section className="workspace-panel">
           <h2>حساب‌های ایمیل</h2><p>ایجاد صندوق ایمیل با فضای اختصاص‌یافته</p>
           <div className="table-wrap"><table><thead><tr><th>نشانی ایمیل</th><th>فضا</th><th>مصرف</th><th>وضعیت</th></tr></thead><tbody>
-            {emails.map((mail, i) => <tr key={String(mail.address ?? i)}><td dir="ltr">{text(mail.address)}</td><td>{text(mail.quotaMb, 1024)} MB</td><td>{text(mail.usedMb, 0)} MB</td><td>فعال</td></tr>)}
+            {emails.map((mail, i) => <tr key={String(mail.address ?? i)}><td dir="ltr">{text(mail.address)}</td><td>{text(mail.quotaMb, '1024')} MB</td><td>{text(mail.usedMb, '0')} MB</td><td>فعال</td></tr>)}
             {!emails.length && <tr><td colSpan={4}>حساب ایمیلی ایجاد نشده است.</td></tr>}
           </tbody></table></div>
           <form className="workspace-inline-form" onSubmit={(event) => { event.preventDefault(); addResource('email'); }}>
@@ -320,7 +320,7 @@ export default function ServiceWorkspacePage() {
           <h2>نسخه‌های پشتیبان</h2><p>نقاط بازیابی و زمان ایجاد نسخه‌ها</p>
           <button onClick={() => action.mutate('create-backup')} disabled={action.isPending}>ایجاد نسخه پشتیبان جدید</button>
           <div className="workspace-file-list workspace-backup-list">
-            {backups.map((backup, index) => <div key={String(backup.id ?? index)}><span>▣ {text(backup.label, 'نسخه پشتیبان')}</span><small>{backup.createdAt ? new Date(String(backup.createdAt)).toLocaleString('fa-IR') : '—'} · {text(backup.sizeMb, 64)} MB</small></div>)}
+            {backups.map((backup, index) => <div key={String(backup.id ?? index)}><span>▣ {text(backup.label, 'نسخه پشتیبان')}</span><small>{backup.createdAt ? new Date(String(backup.createdAt)).toLocaleString('fa-IR') : '—'} · {text(backup.sizeMb, '64')} MB</small></div>)}
             {!backups.length && <div>هنوز نسخه پشتیبانی ایجاد نشده است.</div>}
           </div>
         </section>}
