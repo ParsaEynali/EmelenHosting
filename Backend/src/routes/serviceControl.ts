@@ -198,7 +198,7 @@ serviceControlRouter.post('/:serviceId/files', async (req, res) => {
   const file = {
     name: input.name,
     kind: input.kind,
-    size: new TextEncoder().encode(input.content).length,
+    size: Buffer.byteLength(input.content, 'utf8'),
     content: input.content,
     updatedAt: new Date().toISOString(),
   };
