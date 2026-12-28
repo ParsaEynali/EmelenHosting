@@ -22,6 +22,7 @@ interface PaymentResult {
   reference: string;
   expired?: boolean;
   alreadyCompleted?: boolean;
+  serviceId?: string;
 }
 
 export default function PaymentPage() {
@@ -59,6 +60,7 @@ export default function PaymentPage() {
       setResult(paymentResult);
       await queryClient.invalidateQueries({ queryKey: ['orders'] });
       await queryClient.invalidateQueries({ queryKey: ['order', orderId] });
+      await queryClient.invalidateQueries({ queryKey: ['services'] });
     },
   });
 
@@ -128,7 +130,8 @@ export default function PaymentPage() {
           <h2>{result.status === 'SUCCEEDED' ? 'پرداخت آزمایشی موفق بود' : 'پرداخت آزمایشی ناموفق بود'}</h2>
           <p>{result.expired ? 'مهلت این تراکنش به پایان رسیده است.' : result.status === 'SUCCEEDED' ? 'وضعیت سفارش به پرداخت‌شده تغییر کرد.' : 'هیچ مبلغی از حسابی کسر نشده است. می‌توانی دوباره تلاش کنی.'}</p>
           <p className="bank-reference">شماره پیگیری: <b dir="ltr">{result.reference}</b></p>
-          <Link className="button" to="/account/orders">مشاهده سفارش‌ها</Link>
+          {result.status === "SUCCEEDED" && result.serviceId && <a className="button" href={`/service/${result.serviceId}`} target="_blank" rel="noopener noreferrer">ورود به فضای اختصاصی سرویس ↗</a>}
+          <Link className="button button-secondary" to="/account/orders">مشاهده سفارش‌ها</Link>
           {result.status === 'FAILED' && <button className="button button-secondary" type="button" onClick={() => { setResult(null); start.reset(); finish.reset(); }}>تلاش دوباره</button>}
         </section>
       )}
