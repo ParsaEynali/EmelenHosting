@@ -14,5 +14,5 @@ const links = [
 ];
 
 export function AdminLayout() {
-  return <DashboardShell title="پنل مدیریت" links={links} />;
+  return <DashboardShell title="WHM | Server Administration" links={links} />;
 }
