@@ -76,7 +76,6 @@ adminBotsRouter.post('/simulate-tick', async (req, res) => {
         { type: 'billing_review', summary: 'هزینه‌ها و مانده اعتبار حساب را بررسی کرد.', mood: 'careful' },
         { type: 'ai_iteration', summary: 'پاسخ‌ها و دستورهای دستیار هوشمند خود را بهبود داد.', mood: 'curious' },
         { type: 'service_purchase', summary: 'برای رشد پروژه یک سرویس جدید سفارش داد.', mood: 'ambitious' },
-        { type: 'service_purchase', summary: 'برای رشد پروژه یک سرویس جدید سفارش داد.', mood: 'ambitious' },
       ];
       const priority = String(bot.preferences?.priority ?? 'balanced');
       const preferredSequence =
