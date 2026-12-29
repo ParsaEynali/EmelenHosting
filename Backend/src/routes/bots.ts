@@ -52,13 +52,13 @@ adminBotsRouter.get('/:id/activity', async (req, res) => {
 });
 
 export async function runCustomerWorldCycle(steps = 3) {
-  const events = await await withTransaction(async (client) => {
+  const events = await withTransaction(async (client) => {
     const selected = await client.query(
       `SELECT id, slug, display_name, company, mood, current_goal, preferences, wallet_balance
        FROM hosting_bots WHERE status = 'ACTIVE'
        ORDER BY last_action_at ASC NULLS FIRST, created_at ASC
        LIMIT $1 FOR UPDATE SKIP LOCKED`,
-      [input.steps],
+      [steps],
     );
     const output: Array<{ botId: string; botName: string; eventType: string; summary: string }> = [];
     for (const bot of selected.rows) {
@@ -140,7 +140,7 @@ export async function runCustomerWorldCycle(steps = 3) {
       output.push({ botId: bot.id, botName: bot.display_name, eventType: action.type, summary: bot.display_name + ' ' + action.summary });
     }
     return output;
-  });;
+  });
   return events;
 }
 
