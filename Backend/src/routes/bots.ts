@@ -51,9 +51,8 @@ adminBotsRouter.get('/:id/activity', async (req, res) => {
   res.json({ activity: result.rows });
 });
 
-adminBotsRouter.post('/simulate-tick', async (req, res) => {
-  const input = validate(tickSchema, req.body ?? {});
-  const events = await withTransaction(async (client) => {
+export async function runCustomerWorldCycle(steps = 3) {
+  const events = await await withTransaction(async (client) => {
     const selected = await client.query(
       `SELECT id, slug, display_name, company, mood, current_goal, preferences, wallet_balance
        FROM hosting_bots WHERE status = 'ACTIVE'
@@ -141,7 +140,13 @@ adminBotsRouter.post('/simulate-tick', async (req, res) => {
       output.push({ botId: bot.id, botName: bot.display_name, eventType: action.type, summary: bot.display_name + ' ' + action.summary });
     }
     return output;
-  });
+  });;
+  return events;
+}
+
+adminBotsRouter.post('/simulate-tick', async (req, res) => {
+  const input = validate(tickSchema, req.body ?? {});
+  const events = await runCustomerWorldCycle(input.steps);
   res.json({ events, processed: events.length });
 });
 
