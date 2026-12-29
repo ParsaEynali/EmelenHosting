@@ -78,7 +78,14 @@ adminBotsRouter.post('/simulate-tick', async (req, res) => {
         { type: 'support_request', summary: 'برای یک مسئله عملیاتی تیکت پشتیبانی ثبت کرد.', mood: 'concerned' },
         { type: 'service_purchase', summary: 'برای رشد پروژه یک سرویس جدید سفارش داد.', mood: 'ambitious' },
       ];
-      const action = actions[(count + randomInt(actions.length)) % actions.length];
+      const priority = String(bot.preferences?.priority ?? 'balanced');
+      const preferredSequence =
+        priority === 'performance'
+          ? [0, 3, 1, 4, 6, 2]
+          : priority === 'reliability'
+            ? [3, 2, 4, 0, 5, 6]
+            : [1, 0, 3, 4, 2, 5, 6];
+      const action = actions[preferredSequence[count % preferredSequence.length]];
       if (action.type === 'site_traffic') {
         await client.query(
           'UPDATE bot_sites SET visits = visits + $2, updated_at = NOW() WHERE bot_id = $1 AND published = TRUE',
