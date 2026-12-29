@@ -10,5 +10,5 @@ const links = [
 ];
 
 export function AccountLayout() {
-  return <DashboardShell title="پنل کاربری" links={links} />;
+  return <DashboardShell title="cPanel | User Dashboard" links={links} />;
 }
