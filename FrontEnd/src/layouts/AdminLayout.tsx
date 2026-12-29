@@ -2,6 +2,7 @@ import { DashboardShell } from './DashboardShell';
 
 const links = [
   { to: '/admin', label: 'داشبورد مدیریت', end: true },
+  { to: '/admin/bots', label: 'مشتری‌های هوشمند' },
   { to: '/admin/users', label: 'مدیریت کاربران' },
   { to: '/admin/products', label: 'مدیریت محصولات' },
   { to: '/admin/plans', label: 'مدیریت پلن‌ها' },
