@@ -120,6 +120,10 @@ export async function runCustomerWorldCycle(steps = 3) {
           'INSERT INTO bot_orders (bot_id, product_name, plan_name, amount, details) VALUES ($1, $2, $3, $4, $5::jsonb)',
           [bot.id, 'ارتقای منابع میزبانی', 'Growth', 450000, JSON.stringify({ cpu: '+1 vCPU', storage: '+10 GB NVMe', source: 'autonomous_customer' })],
         );
+      } else if (action.type === 'service_purchase') {
+        action.type = 'billing_review';
+        action.summary = 'خرید را به دلیل محدودیت اعتبار به زمان دیگری موکول کرد.';
+        action.mood = 'careful';
       }
       const details = {
         company: bot.company,
