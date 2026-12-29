@@ -31,6 +31,8 @@ adminBotsRouter.get('/', async (_req, res) => {
          'id', a.id, 'slug', a.slug, 'domain', a.domain, 'name', a.display_name,
          'model', a.model_name, 'status', a.status
        ) ORDER BY a.created_at) FROM bot_ai_agents a WHERE a.bot_id = b.id), '[]'::json) AS agents,
+       (SELECT COUNT(*)::int FROM bot_support_tickets t WHERE t.bot_id = b.id) AS "ticketCount",
+       (SELECT COUNT(*)::int FROM bot_orders o WHERE o.bot_id = b.id) AS "orderCount",
        (SELECT json_build_object('summary', e.summary, 'createdAt', e.created_at)
         FROM bot_activity e WHERE e.bot_id = b.id ORDER BY e.created_at DESC LIMIT 1) AS "lastEvent"
      FROM hosting_bots b ORDER BY b.created_at`,
