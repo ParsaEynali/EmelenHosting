@@ -1,4 +1,5 @@
 import { useQuery } from '@tanstack/react-query';
+import type { CSSProperties } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { api, getErrorMessage } from '../services/api';
 
@@ -19,7 +20,7 @@ export default function BotShowcasePage() {
   const site = query.data;
   if (query.isLoading) return <div className="showcase-loading">در حال باز کردن وب‌سایت...</div>;
   if (query.isError || !site) return <main className="container section"><div className="card"><h1>این وب‌سایت در دسترس نیست</h1><p>{getErrorMessage(query.error)}</p><Link to="/">بازگشت به ElemenHost</Link></div></main>;
-  const style = { '--showcase-accent': site.theme.accent ?? '#6478ee', '--showcase-bg': site.theme.background ?? '#0d1222', '--showcase-surface': site.theme.surface ?? '#171d32' } as React.CSSProperties;
+  const style = { '--showcase-accent': site.theme.accent ?? '#6478ee', '--showcase-bg': site.theme.background ?? '#0d1222', '--showcase-surface': site.theme.surface ?? '#171d32' } as CSSProperties;
   const dark = site.siteType !== 'ecommerce';
   return (
     <main className={'showcase-site ' + (dark ? 'showcase-dark' : 'showcase-light')} style={style} dir="rtl">
