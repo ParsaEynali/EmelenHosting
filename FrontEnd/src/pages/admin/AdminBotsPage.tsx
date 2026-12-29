@@ -9,6 +9,7 @@ type Bot = {
   persona: { role?: string; personality?: string; communication?: string; background?: string; decisionStyle?: string };
   preferences: { preferredStack?: string[]; priority?: string; supportStyle?: string };
   walletBalance: string; status: string; mood: string; currentGoal: string;
+  ticketCount: number; orderCount: number;
   sites: BotSite[]; agents: BotAgent[]; lastEvent?: { summary: string; createdAt: string } | null;
 };
 
@@ -47,7 +48,7 @@ export default function AdminBotsPage() {
             <div className="bot-customer-heading"><div className="bot-avatar">{bot.displayName.slice(0, 1)}</div><div><h2>{bot.displayName}</h2><span>{bot.company} · {bot.industry}</span></div><i className={bot.status === 'ACTIVE' ? 'bot-status online' : 'bot-status'}>{bot.status === 'ACTIVE' ? 'فعال' : 'متوقف'}</i></div>
             <p className="bot-role">{bot.persona.role ?? 'مدیر کسب‌وکار'}</p>
             <p>{bot.persona.personality ?? 'مشتری مستقل با ترجیحات مشخص.'}</p>
-            <div className="bot-meta-grid"><div><small>اعتبار حساب</small><strong>{money(bot.walletBalance)}</strong></div><div><small>حال‌و‌هوا</small><strong>{bot.mood}</strong></div></div>
+            <div className="bot-meta-grid"><div><small>اعتبار حساب</small><strong>{money(bot.walletBalance)}</strong></div><div><small>حال‌و‌هوا</small><strong>{bot.mood}</strong></div><div><small>سفارش‌های ثبت‌شده</small><strong>{bot.orderCount.toLocaleString('fa-IR')}</strong></div><div><small>تیکت‌های پشتیبانی</small><strong>{bot.ticketCount.toLocaleString('fa-IR')}</strong></div></div>
             <div className="bot-goal"><small>هدف فعلی</small><strong>{bot.currentGoal}</strong></div>
             <div className="bot-projects">
               <h3>پروژه‌ها</h3>
