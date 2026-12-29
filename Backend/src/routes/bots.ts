@@ -53,7 +53,7 @@ adminBotsRouter.post('/simulate-tick', async (req, res) => {
   const input = validate(tickSchema, req.body ?? {});
   const events = await withTransaction(async (client) => {
     const selected = await client.query(
-      `SELECT id, slug, display_name, company, mood, current_goal
+      `SELECT id, slug, display_name, company, mood, current_goal, preferences, wallet_balance
        FROM hosting_bots WHERE status = 'ACTIVE'
        ORDER BY last_action_at ASC NULLS FIRST, created_at ASC
        LIMIT $1 FOR UPDATE SKIP LOCKED`,
@@ -73,6 +73,8 @@ adminBotsRouter.post('/simulate-tick', async (req, res) => {
         { type: 'project_review', summary: 'عملکرد پروژه را بررسی و برنامه بعدی را تنظیم کرد.', mood: 'focused' },
         { type: 'billing_review', summary: 'هزینه‌ها و مانده اعتبار حساب را بررسی کرد.', mood: 'careful' },
         { type: 'ai_iteration', summary: 'پاسخ‌ها و دستورهای دستیار هوشمند خود را بهبود داد.', mood: 'curious' },
+        { type: 'support_request', summary: 'برای یک مسئله عملیاتی تیکت پشتیبانی ثبت کرد.', mood: 'concerned' },
+        { type: 'service_purchase', summary: 'برای رشد پروژه یک سرویس جدید سفارش داد.', mood: 'ambitious' },
       ];
       const action = actions[(count + randomInt(actions.length)) % actions.length];
       if (action.type === 'site_traffic') {
@@ -91,11 +93,33 @@ adminBotsRouter.post('/simulate-tick', async (req, res) => {
           "UPDATE bot_ai_agents SET updated_at = NOW() WHERE bot_id = $1 AND status = 'ONLINE'",
           [bot.id],
         );
+        await client.query(
+          'INSERT INTO bot_memories (bot_id, memory_type, content, importance) VALUES ($1, $2, $3, $4)',
+          [bot.id, 'project', 'در چرخه اخیر، وضعیت و کیفیت پاسخ‌گویی دستیار هوشمند بازبینی شد.', 3],
+        );
+      } else if (action.type === 'support_request') {
+        await client.query(
+          'INSERT INTO bot_support_tickets (bot_id, subject, body, priority) VALUES ($1, $2, $3, $4)',
+          [bot.id, 'بررسی وضعیت سرویس میزبانی', 'مشتری در بررسی دوره‌ای پروژه، درخواست بررسی منابع و پایداری سرویس را ثبت کرده است.', bot.preferences?.priority === 'performance' ? 'HIGH' : 'NORMAL'],
+        );
+      } else if (action.type === 'service_purchase' && Number(bot.wallet_balance) >= 450000) {
+        const balanceAfter = Number(bot.wallet_balance) - 450000;
+        await client.query('UPDATE hosting_bots SET wallet_balance = $2 WHERE id = $1', [bot.id, balanceAfter]);
+        await client.query(
+          'INSERT INTO bot_wallet_transactions (bot_id, amount, balance_after, transaction_type, description) VALUES ($1, $2, $3, $4, $5)',
+          [bot.id, -450000, balanceAfter, 'PURCHASE', 'خرید ارتقای منابع میزبانی برای پروژه'],
+        );
+        await client.query(
+          'INSERT INTO bot_orders (bot_id, product_name, plan_name, amount, details) VALUES ($1, $2, $3, $4, $5::jsonb)',
+          [bot.id, 'ارتقای منابع میزبانی', 'Growth', 450000, JSON.stringify({ cpu: '+1 vCPU', storage: '+10 GB NVMe', source: 'autonomous_customer' })],
+        );
       }
       const details = {
         company: bot.company,
         goal: bot.current_goal,
         mood: action.mood,
+        walletBalance: bot.wallet_balance,
+        priority: bot.preferences?.priority ?? 'balanced',
         note: 'این فعالیت بر اساس شخصیت، صنعت و اولویت‌های ثبت‌شده مشتری تولید شده است.',
       };
       await client.query(
