@@ -168,7 +168,7 @@ publicBotsRouter.post('/ai/:slug/command', async (req, res) => {
        WHERE agent_id = $1 AND session_id = $2 ORDER BY created_at DESC LIMIT 20`,
       [agent.id, input.sessionId],
     );
-    history = rows.rows.reverse();
+    history = rows.rows.map((row) => ({ role: String(row.role), content: String(row.content), createdAt: String(row.createdAt) })).reverse();
     output = history.length ? 'آخرین پیام‌های این گفتگو در پایین نمایش داده شده‌اند.' : 'هنوز گفتگویی در این نشست ثبت نشده است.';
   } else {
     const prompt = command.replace(/^\/chat\s*/i, '').trim();
