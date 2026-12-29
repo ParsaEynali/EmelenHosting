@@ -21,6 +21,7 @@ export default function AdminBotsPage() {
   const botsQuery = useQuery({
     queryKey: ['admin-bots'],
     queryFn: async () => (await api.get<{ bots: Bot[] }>('/admin/bots')).data,
+    refetchInterval: 15_000,
   });
   const tick = useMutation({
     mutationFn: async () => (await api.post<{ events: Array<{ botName: string; summary: string }>; processed: number }>('/admin/bots/simulate-tick', { steps: 3 })).data,
