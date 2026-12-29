@@ -2,6 +2,7 @@ import { DashboardShell } from './DashboardShell';
 
 const links = [
   { to: '/admin', label: 'داشبورد مدیریت', end: true },
+  { to: '/admin/bots', label: 'مشتری‌های هوشمند' },
   { to: '/admin/users', label: 'مدیریت کاربران' },
   { to: '/admin/products', label: 'مدیریت محصولات' },
   { to: '/admin/plans', label: 'مدیریت پلن‌ها' },
@@ -13,5 +14,5 @@ const links = [
 ];
 
 export function AdminLayout() {
-  return <DashboardShell title="پنل مدیریت" links={links} />;
+  return <DashboardShell title="WHM | Server Administration" links={links} />;
 }

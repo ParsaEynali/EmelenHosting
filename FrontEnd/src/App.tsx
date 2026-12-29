@@ -4,7 +4,7 @@ import { RequireAdmin, RequireAuth } from './components/RequireAuth';
 import { AccountLayout } from './layouts/AccountLayout';
 import { AdminLayout } from './layouts/AdminLayout';
 import { PublicLayout } from './layouts/PublicLayout';
-import { AboutPage, FaqPage, NotFoundPage, PrivacyPage, ServicesPage, TermsPage } from './pages/StaticPages';
+import { AboutPage, FaqPage, PrivacyPage, ServicesPage, TermsPage } from './pages/StaticPages';
 
 const HomePage = lazy(() => import('./pages/HomePage'));
 const ProductsPage = lazy(() => import('./pages/ProductsPage'));
@@ -19,6 +19,8 @@ const ForgotPasswordPage = lazy(() => import('./pages/ForgotPasswordPage'));
 const ResetPasswordPage = lazy(() => import('./pages/ResetPasswordPage'));
 const PaymentPage = lazy(() => import('./pages/PaymentPage'));
 const ServiceWorkspacePage = lazy(() => import('./pages/ServiceWorkspacePage'));
+const BotShowcasePage = lazy(() => import('./pages/BotShowcasePage'));
+const BotAIPage = lazy(() => import('./pages/BotAIPage'));
 const DashboardPage = lazy(() => import('./pages/account/DashboardPage'));
 const ProfilePage = lazy(() => import('./pages/account/ProfilePage'));
 const OrdersPage = lazy(() => import('./pages/account/OrdersPage'));
@@ -27,6 +29,7 @@ const TicketsPage = lazy(() => import('./pages/account/TicketsPage'));
 const TicketDetailPage = lazy(() => import('./pages/account/TicketDetailPage'));
 const SettingsPage = lazy(() => import('./pages/account/SettingsPage'));
 const AdminDashboardPage = lazy(() => import('./pages/admin/AdminDashboardPage'));
+const AdminBotsPage = lazy(() => import('./pages/admin/AdminBotsPage'));
 const AdminUsersPage = lazy(() => import('./pages/admin/AdminUsersPage'));
 const AdminProductsPage = lazy(() => import('./pages/admin/AdminProductsPage'));
 const AdminPlansPage = lazy(() => import('./pages/admin/AdminPlansPage'));
@@ -44,6 +47,8 @@ export default function App() {
           <Route path="/payment/:orderId" element={<PaymentPage />} />
           <Route path="/service/:serviceId" element={<ServiceWorkspacePage />} />
         </Route>
+        <Route path="/showcase/:slug" element={<BotShowcasePage />} />
+        <Route path="/ai/:slug" element={<BotAIPage />} />
         <Route element={<PublicLayout />}>
           <Route index element={<HomePage />} />
           <Route path="about" element={<AboutPage />} />
@@ -76,6 +81,7 @@ export default function App() {
           <Route element={<RequireAdmin />}>
             <Route path="admin" element={<AdminLayout />}>
               <Route index element={<AdminDashboardPage />} />
+              <Route path="bots" element={<AdminBotsPage />} />
               <Route path="users" element={<AdminUsersPage />} />
               <Route path="products" element={<AdminProductsPage />} />
               <Route path="plans" element={<AdminPlansPage />} />
@@ -86,7 +92,6 @@ export default function App() {
               <Route path="settings" element={<AdminSettingsPage />} />
             </Route>
           </Route>
-          <Route path="*" element={<NotFoundPage />} />
         </Route>
       </Routes>
     </Suspense>
