@@ -152,13 +152,13 @@ publicBotsRouter.post('/ai/:slug/command', async (req, res) => {
   let output = '';
   let history: Array<{ role: string; content: string; createdAt: string }> = [];
   if (normalized === '/help' || normalized === 'help') {
-    output = 'دستورهای در دسترس:\\n/help  راهنما\\n/about  معرفی\\n/status  وضعیت سرویس\\n/models  مدل‌های فعال\\n/chat متن  گفتگو با دستیار\\n/history  تاریخچه گفتگو\\n/clear  پاک کردن تاریخچه';
+    output = 'دستورهای در دسترس:\n/help  راهنما\n/about  معرفی\n/status  وضعیت سرویس\n/models  مدل‌های فعال\n/chat متن  گفتگو با دستیار\n/history  تاریخچه گفتگو\n/clear  پاک کردن تاریخچه';
   } else if (normalized === '/about' || normalized === 'about') {
     output = agent.description + ' من ' + agent.display_name + ' هستم و برای گفتگوهای فنی و ایده‌پردازی طراحی شده‌ام.';
   } else if (normalized === '/status' || normalized === 'status') {
-    output = 'وضعیت: ONLINE\\nمدل: ' + agent.model_name + '\\nپاسخ‌گویی: آماده';
+    output = 'وضعیت: ONLINE\nمدل: ' + agent.model_name + '\nپاسخ‌گویی: آماده';
   } else if (normalized === '/models' || normalized === 'models') {
-    output = agent.model_name + '\\nمدل گفتگو و راهنمایی عمومی';
+    output = agent.model_name + '\nمدل گفتگو و راهنمایی عمومی';
   } else if (normalized === '/clear' || normalized === 'clear') {
     await query('DELETE FROM bot_ai_messages WHERE agent_id = $1 AND session_id = $2', [agent.id, input.sessionId]);
     output = 'تاریخچه این نشست پاک شد.';
@@ -171,7 +171,7 @@ publicBotsRouter.post('/ai/:slug/command', async (req, res) => {
     history = rows.rows.reverse();
     output = history.length ? 'آخرین پیام‌های این گفتگو در پایین نمایش داده شده‌اند.' : 'هنوز گفتگویی در این نشست ثبت نشده است.';
   } else {
-    const prompt = command.replace(/^\\/chat\\s*/i, '').trim();
+    const prompt = command.replace(/^\/chat\s*/i, '').trim();
     if (!prompt || prompt === command && command.startsWith('/')) {
       throw new HttpError(400, 'متن گفتگو را بعد از /chat وارد کنید', 'CHAT_TEXT_REQUIRED');
     }
@@ -181,11 +181,11 @@ publicBotsRouter.post('/ai/:slug/command', async (req, res) => {
     );
     const lower = prompt.toLowerCase();
     if (/(typescript|javascript|react|node|کد|برنامه|python|پایتون)/i.test(lower)) {
-      output = 'برای این موضوع پیشنهاد می‌کنم مسئله را به ورودی، خروجی و محدودیت‌ها تقسیم کنیم. اگر کد یا خطا را بفرستی، مرحله‌به‌مرحله بررسی می‌کنم.\\n\\nموضوعی که گفتی: ' + prompt.slice(0, 360);
+      output = 'برای این موضوع پیشنهاد می‌کنم مسئله را به ورودی، خروجی و محدودیت‌ها تقسیم کنیم. اگر کد یا خطا را بفرستی، مرحله‌به‌مرحله بررسی می‌کنم.\n\nموضوعی که گفتی: ' + prompt.slice(0, 360);
     } else if (/(سلام|hello|hi|درود)/i.test(lower)) {
       output = 'سلام! خوشحالم اینجایی. روی چه پروژه‌ای کار می‌کنی؟ می‌توانیم از یک سؤال کوچک شروع کنیم.';
     } else {
-      output = 'متوجه شدم. برای اینکه پاسخ دقیق‌تری بدهم، هدفت و نتیجه‌ای که انتظار داری را کمی مشخص‌تر کن.\\n\\nبرداشت من از درخواستت: ' + prompt.slice(0, 360);
+      output = 'متوجه شدم. برای اینکه پاسخ دقیق‌تری بدهم، هدفت و نتیجه‌ای که انتظار داری را کمی مشخص‌تر کن.\n\nبرداشت من از درخواستت: ' + prompt.slice(0, 360);
     }
     await query(
       "INSERT INTO bot_ai_messages (agent_id, session_id, role, content) VALUES ($1, $2, 'assistant', $3)",
