@@ -20,7 +20,7 @@ const commandSchema = z.object({
 
 adminBotsRouter.get('/', async (_req, res) => {
   const result = await query(
-    \`SELECT b.id, b.slug, b.display_name AS "displayName", b.email, b.company, b.industry,
+    `SELECT b.id, b.slug, b.display_name AS "displayName", b.email, b.company, b.industry,
        b.persona, b.preferences, b.wallet_balance AS "walletBalance", b.status, b.mood,
        b.current_goal AS "currentGoal", b.last_action_at AS "lastActionAt",
        COALESCE((SELECT json_agg(json_build_object(
@@ -33,7 +33,7 @@ adminBotsRouter.get('/', async (_req, res) => {
        ) ORDER BY a.created_at) FROM bot_ai_agents a WHERE a.bot_id = b.id), '[]'::json) AS agents,
        (SELECT json_build_object('summary', e.summary, 'createdAt', e.created_at)
         FROM bot_activity e WHERE e.bot_id = b.id ORDER BY e.created_at DESC LIMIT 1) AS "lastEvent"
-     FROM hosting_bots b ORDER BY b.created_at\`,
+     FROM hosting_bots b ORDER BY b.created_at`,
   );
   res.json({ bots: result.rows });
 });
@@ -42,8 +42,8 @@ adminBotsRouter.get('/:id/activity', async (req, res) => {
   const bot = await query('SELECT id FROM hosting_bots WHERE id = $1', [req.params.id]);
   if (!bot.rows[0]) throw new HttpError(404, 'مشتری پیدا نشد', 'BOT_NOT_FOUND');
   const result = await query(
-    \`SELECT id, event_type AS "eventType", summary, details, created_at AS "createdAt"
-     FROM bot_activity WHERE bot_id = $1 ORDER BY created_at DESC LIMIT 40\`,
+    `SELECT id, event_type AS "eventType", summary, details, created_at AS "createdAt"
+     FROM bot_activity WHERE bot_id = $1 ORDER BY created_at DESC LIMIT 40`,
     [req.params.id],
   );
   res.json({ activity: result.rows });
@@ -53,10 +53,10 @@ adminBotsRouter.post('/simulate-tick', async (req, res) => {
   const input = validate(tickSchema, req.body ?? {});
   const events = await withTransaction(async (client) => {
     const selected = await client.query(
-      \`SELECT id, slug, display_name, company, mood, current_goal
+      `SELECT id, slug, display_name, company, mood, current_goal
        FROM hosting_bots WHERE status = 'ACTIVE'
        ORDER BY last_action_at ASC NULLS FIRST, created_at ASC
-       LIMIT $1 FOR UPDATE SKIP LOCKED\`,
+       LIMIT $1 FOR UPDATE SKIP LOCKED`,
       [input.steps],
     );
     const output: Array<{ botId: string; botName: string; eventType: string; summary: string }> = [];
@@ -82,8 +82,8 @@ adminBotsRouter.post('/simulate-tick', async (req, res) => {
         );
       } else if (action.type === 'site_update') {
         await client.query(
-          \`UPDATE bot_sites SET content = jsonb_set(content, '{lastUpdateNote}', to_jsonb($2::text), TRUE),
-           updated_at = NOW() WHERE id = (SELECT id FROM bot_sites WHERE bot_id = $1 ORDER BY updated_at ASC LIMIT 1)\`,
+          `UPDATE bot_sites SET content = jsonb_set(content, '{lastUpdateNote}', to_jsonb($2::text), TRUE),
+           updated_at = NOW() WHERE id = (SELECT id FROM bot_sites WHERE bot_id = $1 ORDER BY updated_at ASC LIMIT 1)`,
           [bot.id, 'به‌روزرسانی محتوایی توسط ' + bot.display_name],
         );
       } else if (action.type === 'ai_iteration') {
@@ -115,10 +115,10 @@ adminBotsRouter.post('/simulate-tick', async (req, res) => {
 
 publicBotsRouter.get('/sites/:slug', async (req, res) => {
   const result = await query(
-    \`SELECT s.slug, s.domain, s.site_type AS "siteType", s.title, s.tagline, s.theme, s.content,
+    `SELECT s.slug, s.domain, s.site_type AS "siteType", s.title, s.tagline, s.theme, s.content,
        s.visits, s.created_at AS "createdAt", b.display_name AS "createdBy", b.company
      FROM bot_sites s JOIN hosting_bots b ON b.id = s.bot_id
-     WHERE s.slug = $1 AND s.published = TRUE\`,
+     WHERE s.slug = $1 AND s.published = TRUE`,
     [req.params.slug],
   );
   const site = result.rows[0];
@@ -129,9 +129,9 @@ publicBotsRouter.get('/sites/:slug', async (req, res) => {
 
 publicBotsRouter.get('/ai/:slug', async (req, res) => {
   const result = await query(
-    \`SELECT slug, domain, display_name AS "displayName", description, model_name AS "modelName",
+    `SELECT slug, domain, display_name AS "displayName", description, model_name AS "modelName",
        personality, status, commands
-     FROM bot_ai_agents WHERE slug = $1\`,
+     FROM bot_ai_agents WHERE slug = $1`,
     [req.params.slug],
   );
   if (!result.rows[0]) throw new HttpError(404, 'دستیار پیدا نشد', 'AI_NOT_FOUND');
@@ -164,8 +164,8 @@ publicBotsRouter.post('/ai/:slug/command', async (req, res) => {
     output = 'تاریخچه این نشست پاک شد.';
   } else if (normalized === '/history' || normalized === 'history') {
     const rows = await query(
-      \`SELECT role, content, created_at AS "createdAt" FROM bot_ai_messages
-       WHERE agent_id = $1 AND session_id = $2 ORDER BY created_at DESC LIMIT 20\`,
+      `SELECT role, content, created_at AS "createdAt" FROM bot_ai_messages
+       WHERE agent_id = $1 AND session_id = $2 ORDER BY created_at DESC LIMIT 20`,
       [agent.id, input.sessionId],
     );
     history = rows.rows.reverse();

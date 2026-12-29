@@ -4,7 +4,7 @@ import { RequireAdmin, RequireAuth } from './components/RequireAuth';
 import { AccountLayout } from './layouts/AccountLayout';
 import { AdminLayout } from './layouts/AdminLayout';
 import { PublicLayout } from './layouts/PublicLayout';
-import { AboutPage, FaqPage, NotFoundPage, PrivacyPage, ServicesPage, TermsPage } from './pages/StaticPages';
+import { AboutPage, FaqPage, PrivacyPage, ServicesPage, TermsPage } from './pages/StaticPages';
 
 const HomePage = lazy(() => import('./pages/HomePage'));
 const ProductsPage = lazy(() => import('./pages/ProductsPage'));
